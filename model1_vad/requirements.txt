@@ -1,0 +1,6 @@
+silero-vad
+torch
+numpy
+soundfile
+soxr
+pytest
