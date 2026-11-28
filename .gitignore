@@ -8,3 +8,7 @@ data/
 *.ogg
 *.mp3
 *.flac
+.pytest_cache/
+*.m4a
+*.opus
+*.aac

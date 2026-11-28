@@ -1,0 +1,7 @@
+# أسماء الأدوات والمصطلحات، كل واحد في سطر. دي أمثلة، عدّلها حسب العملية.
+clamp
+scalpel
+forceps
+suture
+retractor
+suction

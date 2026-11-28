@@ -1,0 +1,2 @@
+-r ../model1_vad/requirements.txt
+faster-whisper

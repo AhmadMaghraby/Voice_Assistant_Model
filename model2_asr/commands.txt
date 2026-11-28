@@ -1,0 +1,38 @@
+# رقم | النوع | النص الصح. سجّل كل أمر في ملف لوحده باسم رقمه (01.ogg, 02.ogg ...).
+# لو قلت حاجة مختلفة، عدّل السطر عشان يطابق اللي اتقال بالظبط.
+01 | mixed | هات الـ clamp
+02 | mixed | فين الـ suction
+03 | mixed | عايز scalpel جديد
+04 | mixed | ناولني الـ forceps
+05 | mixed | هات suture تاني
+06 | mixed | ثبت الـ retractor هنا
+07 | mixed | شغل الـ suction دلوقتي
+08 | mixed | إيه الخطوة اللي بعد كده
+09 | mixed | إحنا في أنهي step
+10 | mixed | أنا نسيت حاجة
+11 | mixed | عد الـ gauze كله
+12 | mixed | عندنا كام clamp بره
+13 | mixed | فكرني أشيل الـ drain
+14 | mixed | الـ blood pressure كام
+15 | mixed | المريض أخد الـ antibiotic ولا لأ
+16 | mixed | سجل إن الـ incision بدأت
+17 | mixed | وقف التنبيه
+18 | mixed | عيد آخر حاجة قلتها
+19 | mixed | متشيلش الـ clamp
+20 | mixed | خلصنا، اقفل الـ checklist
+21 | msa | ناولني المشرط من فضلك
+22 | msa | أين أداة الشفط
+23 | msa | أحتاج إلى ملقط
+24 | msa | ما هي الخطوة التالية
+25 | msa | هل نسيت شيئا
+26 | msa | كم عدد قطع الشاش
+27 | msa | لا تقطع الخيط
+28 | msa | أوقف التنبيه
+29 | english | Give me the scalpel
+30 | english | Where is the suction
+31 | english | I need the forceps
+32 | english | What is the next step
+33 | english | Did I forget anything
+34 | english | Count the gauze
+35 | english | Do not remove the clamp
+36 | english | Stop the alert
