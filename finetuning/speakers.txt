@@ -1,0 +1,10 @@
+# المتكلم | المجموعة (train / val / test)
+# كل شخص له رقم ثابت. ما تنقلش شخص من مجموعة لمجموعة بعد ما يبدأ يسجل.
+spk01 | train
+spk02 | test
+spk03 | val
+spk04 | train
+spk05 | train
+spk06 | train
+spk07 | train
+spk08 | train

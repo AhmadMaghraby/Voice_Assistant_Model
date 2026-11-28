@@ -1,0 +1,62 @@
+# رقم | النوع | النص. النوع: mixed / msa / english. من غير تشكيل ولا ترقيم.
+# ما تغيرش رقم سطر اتسجل. الجديد يتضاف برقم جديد.
+1 | mixed | هات الـ clamp
+2 | mixed | فين الـ suction
+3 | mixed | عايز scalpel جديد
+4 | mixed | ناولني الـ forceps
+5 | mixed | هات suture تاني
+6 | mixed | ثبت الـ retractor هنا
+7 | mixed | شغل الـ suction دلوقتي
+8 | mixed | وقف الـ suction
+9 | mixed | متشغلش الـ suction
+10 | mixed | هات الـ gauze
+11 | mixed | عد الـ gauze كله
+12 | mixed | عندنا كام clamp بره
+13 | mixed | شيل الـ clamp
+14 | mixed | متشيلش الـ clamp
+15 | mixed | فكرني أشيل الـ drain
+16 | mixed | ركب الـ drain
+17 | mixed | متركبش الـ drain
+18 | mixed | الـ blood pressure كام
+19 | mixed | المريض أخد الـ antibiotic ولا لأ
+20 | mixed | سجل إن الـ incision بدأت
+21 | mixed | إيه الخطوة اللي بعد كده
+22 | mixed | إحنا في أنهي step
+23 | mixed | أنا نسيت حاجة
+24 | mixed | عيد آخر حاجة قلتها
+25 | mixed | وقف التنبيه
+26 | mixed | خلصنا اقفل الـ checklist
+27 | mixed | اديني forceps تانية
+28 | mixed | مش عايز scalpel دلوقتي
+29 | mixed | فين الـ retractor
+30 | mixed | جهز الـ suture
+31 | msa | ناولني المشرط من فضلك
+32 | msa | أين أداة الشفط
+33 | msa | أحتاج إلى ملقط
+34 | msa | ما هي الخطوة التالية
+35 | msa | هل نسيت شيئا
+36 | msa | كم عدد قطع الشاش
+37 | msa | لا تقطع الخيط
+38 | msa | اقطع الخيط
+39 | msa | أوقف التنبيه
+40 | msa | أعد ما قلته
+41 | msa | أعطني المبعد
+42 | msa | لا تحرك المبعد
+43 | msa | سجل وقت بداية العملية
+44 | msa | كم ضغط الدم الآن
+45 | msa | هل انتهينا من العد
+46 | english | Give me the scalpel
+47 | english | Where is the suction
+48 | english | I need the forceps
+49 | english | What is the next step
+50 | english | Did I forget anything
+51 | english | Count the gauze
+52 | english | Do not remove the clamp
+53 | english | Remove the clamp
+54 | english | Stop the alert
+55 | english | Repeat the last step
+56 | english | Hand me a suture
+57 | english | Turn on the suction
+58 | english | Do not cut the suture
+59 | english | What is the blood pressure
+60 | english | Close the checklist

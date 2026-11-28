@@ -1,0 +1,22 @@
+# جمل الامتحان: يسجلها متكلمين test بس، وما تدخلش التدريب أبدا.
+# رقم | النوع | النص. الأرقام تبدأ من 1001.
+1001 | mixed | محتاج clamp تاني بسرعة
+1002 | mixed | الـ suction مش شغال
+1003 | mixed | حط الـ retractor مكانه
+1004 | mixed | شوف عدد الـ forceps
+1005 | mixed | لسه ما قفلناش الـ incision
+1006 | mixed | سيب الـ drain زي ما هو
+1007 | mixed | هو الـ gauze ناقص
+1008 | mixed | غير الـ scalpel ده
+1009 | msa | أعطني خيطا جديدا
+1010 | msa | لا تشغل الشفط الآن
+1011 | msa | كم مشرطا على الطاولة
+1012 | msa | سجل وقت انتهاء العملية
+1013 | msa | ما الذي تبقى من الخطوات
+1014 | msa | أزل الملقط ببطء
+1015 | english | Pass me the retractor
+1016 | english | Is the suction on
+1017 | english | How many clamps are out
+1018 | english | Do not close the incision yet
+1019 | english | Mark the start time
+1020 | english | Which step are we on

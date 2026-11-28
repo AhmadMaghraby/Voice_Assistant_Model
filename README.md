@@ -6,6 +6,7 @@
 |---|---|
 | `model1_vad/` | Model 1: Silero VAD ([طريقة التشغيل](model1_vad/README.md)) |
 | `model2_asr/` | Model 2: Whisper ([طريقة التشغيل](model2_asr/README.md)) |
+| `finetuning/` | تجميع داتا الـ fine-tuning ([طريقة التسجيل](finetuning/README.md)) |
 | `shared/` | كود مشترك بين المودلز |
 
 ## الحالة الحالية (2026-11-28)
@@ -33,7 +34,7 @@
 
 ## Model 2: واقفين فين ومحتاجين إيه
 
-**المرحلة الحالية:** قبل الـ fine-tuning مباشرة. لسه ما عملناش أي تدريب.
+**المرحلة الحالية:** تجميع داتا الـ fine-tuning. لسه ما عملناش أي تدريب.
 
 **اللي خلص:**
 - تشغيل Whisper بـ `faster-whisper` بعد VAD.
