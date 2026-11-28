@@ -29,6 +29,16 @@ audio/spk01_0001.wav     16kHz mono
 metadata.csv             file, speaker, type, text
 ```
 
+## دمج تسجيلات شخص تاني
+
+الشخص التاني يبعت فولدر `data/finetune` بتاعه مضغوط (مش على GitHub). فك الضغط، وبعدين:
+
+```powershell
+python -m finetuning.merge spk02\data\finetune
+```
+
+بينسخ تسجيلاته ويضيف سطورها على `metadata.csv`، ومن غير ما يمسح حاجة. لو فيه تعارض بيقف وما يغيرش حاجة.
+
 ## تقسيم الداتا
 
 ```powershell
