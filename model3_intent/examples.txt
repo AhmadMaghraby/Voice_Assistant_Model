@@ -1,0 +1,140 @@
+# أمثلة متعلّمة لتقييم Model 3: النص | النية | الأداة | منفي
+# الأداة "-" يعني مفيش. منفي: yes / no. من غير تشكيل ولا ترقيم.
+# evaluate.py بيعتبر الجمل اللي في finetuning/test_prompts.txt (ومش في prompts.txt أو commands.txt) held-out.
+#
+# ---- finetuning/prompts.txt (فيها كل جمل model2_asr/commands.txt). القواعد اتكتبت على دول.
+هات الـ clamp | request_tool | clamp | no
+فين الـ suction | ask_tool_location | suction | no
+عايز scalpel جديد | request_tool | scalpel | no
+ناولني الـ forceps | request_tool | forceps | no
+هات suture تاني | request_tool | suture | no
+ثبت الـ retractor هنا | other | - | no
+شغل الـ suction دلوقتي | equipment_action | suction | no
+وقف الـ suction | equipment_action | suction | no
+متشغلش الـ suction | equipment_action | suction | yes
+هات الـ gauze | request_tool | gauze | no
+عد الـ gauze كله | count_items | gauze | no
+عندنا كام clamp بره | count_items | clamp | no
+شيل الـ clamp | other | - | no
+متشيلش الـ clamp | other | - | yes
+فكرني أشيل الـ drain | set_reminder | drain | no
+ركب الـ drain | other | - | no
+متركبش الـ drain | other | - | yes
+الـ blood pressure كام | ask_vital | - | no
+المريض أخد الـ antibiotic ولا لأ | other | - | no
+سجل إن الـ incision بدأت | report_step | - | no
+إيه الخطوة اللي بعد كده | ask_step | - | no
+إحنا في أنهي step | ask_step | - | no
+أنا نسيت حاجة | ask_missing | - | no
+عيد آخر حاجة قلتها | repeat_last | - | no
+وقف التنبيه | dismiss_alert | - | no
+خلصنا اقفل الـ checklist | close_checklist | - | no
+اديني forceps تانية | request_tool | forceps | no
+مش عايز scalpel دلوقتي | request_tool | scalpel | yes
+فين الـ retractor | ask_tool_location | retractor | no
+جهز الـ suture | other | - | no
+ناولني المشرط من فضلك | request_tool | scalpel | no
+أين أداة الشفط | ask_tool_location | suction | no
+أحتاج إلى ملقط | request_tool | forceps | no
+ما هي الخطوة التالية | ask_step | - | no
+هل نسيت شيئا | ask_missing | - | no
+كم عدد قطع الشاش | count_items | gauze | no
+لا تقطع الخيط | other | - | yes
+اقطع الخيط | other | - | no
+أوقف التنبيه | dismiss_alert | - | no
+أعد ما قلته | repeat_last | - | no
+أعطني المبعد | request_tool | retractor | no
+لا تحرك المبعد | other | - | yes
+سجل وقت بداية العملية | report_step | - | no
+كم ضغط الدم الآن | ask_vital | - | no
+هل انتهينا من العد | count_items | - | no
+Give me the scalpel | request_tool | scalpel | no
+Where is the suction | ask_tool_location | suction | no
+I need the forceps | request_tool | forceps | no
+What is the next step | ask_step | - | no
+Did I forget anything | ask_missing | - | no
+Count the gauze | count_items | gauze | no
+Do not remove the clamp | other | - | yes
+Remove the clamp | other | - | no
+Stop the alert | dismiss_alert | - | no
+Repeat the last step | repeat_last | - | no
+Hand me a suture | request_tool | suture | no
+Turn on the suction | equipment_action | suction | no
+Do not cut the suture | other | - | yes
+What is the blood pressure | ask_vital | - | no
+Close the checklist | close_checklist | - | no
+
+# ---- حالات زيادة: نفي، فخ "ولا لأ"، مخلوط، فصحى، كتابة عربي للمصطلح
+متشغلش الشفط | equipment_action | suction | yes
+لا تشغل أداة الشفط | equipment_action | suction | yes
+ما تشيلش الـ clamp | other | - | yes
+ماتشيلش المشبك | other | - | yes
+بلاش الـ suction دلوقتي | other | - | yes
+Don't give me the scalpel | request_tool | scalpel | yes
+Never turn off the suction | equipment_action | suction | yes
+مش محتاج الـ gauze | request_tool | gauze | yes
+المريض أخد الـ antibiotic ولا مش | other | - | no
+الـ suction شغال ولا لأ | unclear | suction | no
+هات الـ clamp ولا لأ | request_tool | clamp | no
+لا | cancel | - | no
+لأ مش كده | cancel | - | no
+no | cancel | - | no
+ايوه | confirm | - | no
+تمام | confirm | - | no
+yes | confirm | - | no
+هات الساكشن | request_tool | suction | no
+فين الكلامب | ask_tool_location | clamp | no
+عايز الـ clamp من فضلك | request_tool | clamp | no
+give me the clamp please | request_tool | clamp | no
+هاتلي مشرط | request_tool | scalpel | no
+إحنا محتاجين suction | request_tool | suction | no
+شغل الساكشن | equipment_action | suction | no
+turn the suction off | equipment_action | suction | no
+إيه الخطوة الجاية | ask_step | - | no
+I need the next step | ask_step | - | no
+سجل إن الـ closure خلصت | report_step | - | no
+did we miss anything | ask_missing | - | no
+عندنا كام gauze | count_items | gauze | no
+silence the alarm | dismiss_alert | - | no
+اسكت الإنذار | dismiss_alert | - | no
+say that again | repeat_last | - | no
+remind me to remove the drain | set_reminder | drain | no
+ذكرني بإزالة أنبوب التصريف | set_reminder | drain | no
+ضغطه كام دلوقتي | ask_vital | - | no
+what is the heart rate | ask_vital | - | no
+قفل الـ checklist | close_checklist | - | no
+ثبت المبعد هنا | other | - | no
+الجو حر النهارده | other | - | no
+هات الـ clamp والـ scalpel | request_tool | clamp | no
+
+# ---- finetuning/test_prompts.txt (held-out). اتعلّمت بالمعنى بعد ما القواعد اتقفلت، ومن غير تعديل القواعد عليها.
+# 4 منهم (Pass me the retractor، How many clamps are out، Mark the start time، Which step are we on) كانوا أمثلة في وصف المهمة نفسه.
+محتاج clamp تاني بسرعة | request_tool | clamp | no
+الـ suction مش شغال | other | - | yes
+حط الـ retractor مكانه | other | - | no
+شوف عدد الـ forceps | count_items | forceps | no
+لسه ما قفلناش الـ incision | other | - | yes
+سيب الـ drain زي ما هو | other | - | no
+هو الـ gauze ناقص | unclear | gauze | no
+غير الـ scalpel ده | unclear | scalpel | no
+أعطني خيطا جديدا | request_tool | suture | no
+لا تشغل الشفط الآن | equipment_action | suction | yes
+كم مشرطا على الطاولة | count_items | scalpel | no
+سجل وقت انتهاء العملية | report_step | - | no
+ما الذي تبقى من الخطوات | ask_missing | - | no
+أزل الملقط ببطء | other | - | no
+Is the suction on | unclear | suction | no
+Do not close the incision yet | other | - | yes
+Pass me the retractor | request_tool | retractor | no
+How many clamps are out | count_items | clamp | no
+Mark the start time | report_step | - | no
+Which step are we on | ask_step | - | no
+
+# ---- بعد إصلاح الفجوات (فصحى، شوف عدد، ما قفلناش، unclear)
+أعطني خيطا جديدا | request_tool | suture | no
+كم مشرطا على الطاولة | count_items | scalpel | no
+شوف عدد الـ forceps | count_items | forceps | no
+ما الذي تبقى من الخطوات | ask_missing | - | no
+لسه ما قفلناش الـ incision | other | - | yes
+الـ suction مش شغال | other | - | yes
+مفيش داعي للـ suction | unclear | suction | no

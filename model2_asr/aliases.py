@@ -4,6 +4,7 @@ Only exact whole-word matches from aliases.txt; nothing is guessed, because
 picking the wrong instrument is worse than leaving the word as heard.
 """
 import re
+import unicodedata
 from pathlib import Path
 
 ALIASES_FILE = Path(__file__).with_name("aliases.txt")
@@ -21,12 +22,20 @@ def load_aliases(path: Path = ALIASES_FILE) -> dict:
         for spelling in re.split("[,،]", spellings):
             if spelling.strip():
                 aliases[" ".join(spelling.split())] = term.strip()
-    return aliases
+    return {
+        unicodedata.normalize("NFC", spelling): unicodedata.normalize("NFC", term)
+        for spelling, term in aliases.items()
+    }
 
 
 def apply_aliases(text: str, aliases: dict) -> str:
     if not aliases:
         return text
+    text = unicodedata.normalize("NFC", text)
+    aliases = {
+        unicodedata.normalize("NFC", spelling): unicodedata.normalize("NFC", term)
+        for spelling, term in aliases.items()
+    }
     # longest first, so a two-word spelling wins over a shorter one
     options = "|".join(r"\s+".join(map(re.escape, s.split()))
                        for s in sorted(aliases, key=len, reverse=True))

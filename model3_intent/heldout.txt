@@ -1,0 +1,38 @@
+# امتحان تاني للقواعد: جمل اتكتبت قبل ما القواعد تتعدل، وما اتظبطتش عليها.
+# النص | النية | الأداة | منفي (yes/no)
+# ملحوظة: اللي كتب القواعد هو اللي كتب الجمل دي، فالرقم أحسن من الحقيقة. الامتحان الحقيقي هو نص Whisper من تسجيلات.
+ناولني الـ forceps بسرعة | request_tool | forceps | no
+محتاج suture جديد | request_tool | suture | no
+فين الـ gauze | ask_tool_location | gauze | no
+شغل الـ suction | equipment_action | suction | no
+إحنا وصلنا لأنهي step | ask_step | - | no
+سجل إن الـ closure بدأ | report_step | - | no
+فاضل إيه | ask_missing | - | no
+كام gauze معانا | count_items | gauze | no
+وقف الإنذار | dismiss_alert | - | no
+قول تاني | repeat_last | - | no
+فكرني أطلب الدم | set_reminder | - | no
+الـ pulse كام | ask_vital | - | no
+متجيبش الـ scalpel | request_tool | scalpel | yes
+شيل الـ retractor | other | - | no
+هاتلي clamp | request_tool | clamp | no
+أريد ملقطا | request_tool | forceps | no
+أين المبعد | ask_tool_location | retractor | no
+أوقف جهاز الشفط | equipment_action | suction | no
+ما هي الخطوة الحالية | ask_step | - | no
+سجل بداية الخياطة | report_step | - | no
+لا تعطني المشرط | request_tool | scalpel | yes
+Hand me the gauze | request_tool | gauze | no
+Where are the clamps | ask_tool_location | clamp | no
+Turn off the suction | equipment_action | suction | no
+Did we miss anything | ask_missing | - | no
+Stop the alarm | dismiss_alert | - | no
+Please repeat that | repeat_last | - | no
+Don't give me the forceps | request_tool | forceps | yes
+Cut the suture | other | - | no
+What is the heart rate | ask_vital | - | no
+How many gauze are left | count_items | gauze | no
+The suction is not working | unclear | suction | no
+Is the suction on | unclear | suction | no
+غير الـ scalpel ده | unclear | scalpel | no
+الجو حر النهارده | other | - | no

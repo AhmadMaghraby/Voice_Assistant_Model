@@ -1,0 +1,59 @@
+# ردود المساعد. كل سطر: المفتاح | الرد بالمصري | الرد بالإنجليزي
+# اللي بين {} بيتملي من الكود: {tool} {step} {next} {time} {steps} {count} {text}
+# الردود قصيرة. ما تكتبش رد بيوعد بحاجة المساعد مش بيعملها.
+
+# طلب أداة / مكانها
+tool_logged | تمام، سجلت طلب الـ {tool}. | OK, logged a request for the {tool}.
+tool_location | سجلت إنك بتسأل على الـ {tool}. أنا مش عارف مكانه. | Logged that you asked for the {tool}. I don't know where it is.
+unclear_tool | مفهمتش، تقصد إيه بالـ {tool}؟ | I didn't understand. What do you need with the {tool}?
+unclear | مفهمتش، قول تاني؟ | I didn't understand. Can you say it again?
+tool_missing | مش فاهم الأداة. قولها تاني؟ | I didn't catch the tool. Can you say it again?
+
+# الخطوات
+step_status | إحنا في {step}، واللي بعدها {next}. | We are at {step}; next is {next}.
+step_status_last | إحنا في {step}، ودي آخر خطوة. | We are at {step}; that is the last step.
+step_none_yet | لسه ما سجلناش أي خطوة. أول خطوة: {next}. | No step logged yet. First step: {next}.
+step_all_done | كل الخطوات اتسجلت. | All steps are logged.
+step_marked | سجلت {step} الساعة {time}. | Logged {step} at {time}.
+step_unknown | مش لاقي الخطوة دي في القايمة، ما سجلتش حاجة. | I can't find that step in the list; nothing logged.
+step_ambiguous | الكلام ده ممكن يكون أكتر من خطوة ({steps})، ما سجلتش حاجة. | That could be more than one step ({steps}); nothing logged.
+missing_some | الخطوات دي فاتت وما اتسجلتش: {steps}. | These steps were skipped and not logged: {steps}.
+missing_none | مفيش خطوات فاتت. فاضل {count} خطوات. | Nothing skipped. {count} steps left.
+missing_reminders | والتفكير: {text}. | Reminders: {text}.
+
+# العد (من اللي اتسجل بس، من غير تخمين)
+count_tool | الـ {tool} اتطلب {count} مرة، ده عدد الطلبات المتسجلة مش عد فعلي. | The {tool} was requested {count} times. That is logged requests, not a physical count.
+count_reported | الـ {tool} اتعد {count}، زي ما اتقال قبل كده. | The {tool} count reported earlier is {count}.
+count_none | مفيش عدد متسجل للـ {tool}. | No count is logged for the {tool}.
+count_all | المتسجل: {text}. ده مش عد فعلي. | Logged: {text}. This is not a physical count.
+count_nothing | مفيش أي عدد متسجل. | Nothing has been counted or logged.
+count_saved | سجلت إن الـ {tool} عددهم {count}. | Logged {count} for the {tool}.
+
+# تنبيه / إعادة / تفكير / checklist
+alert_dismissed | قفلت التنبيه. | Alert dismissed.
+alert_none | مفيش تنبيه شغال. | There is no active alert.
+repeat_none | لسه ما قلتش حاجة. | I haven't said anything yet.
+reminder_saved | سجلت التفكير: {text}. | Reminder saved: {text}.
+checklist_open_steps | لسه فيه {count} خطوات ما اتسجلتش. أقفل الـ checklist برضه؟ | {count} steps are not logged yet. Close the checklist anyway?
+checklist_closed | قفلت الـ checklist. | Checklist closed.
+
+# أجهزة خارجية: مش بتتنفذ
+equipment_on | فهمت إنك عايز تشغل الـ {tool}، بس مفيش جهاز متوصل. | Understood: turn on the {tool}. No device is connected.
+equipment_off | فهمت إنك عايز تقفل الـ {tool}، بس مفيش جهاز متوصل. | Understood: turn off the {tool}. No device is connected.
+equipment_other | فهمت الأمر على الـ {tool}، بس مفيش جهاز متوصل. | Understood the {tool} command. No device is connected.
+vital_not_connected | فهمت السؤال، بس مفيش جهاز مونيتور متوصل. | Understood, but no monitor is connected.
+external_done | تم. | Done.
+
+# أسئلة التأكيد
+confirm_request_tool | عايز الـ {tool}؟ | Do you want the {tool}?
+confirm_ask_tool_location | بتسأل على الـ {tool}؟ | Are you asking for the {tool}?
+confirm_equipment_on | عايز تشغل الـ {tool}؟ | Turn on the {tool}?
+confirm_equipment_off | عايز تقفل الـ {tool}؟ | Turn off the {tool}?
+confirm_report_step | أسجل {step}؟ | Log {step}?
+confirm_count_items | عايز العد بتاع الـ {tool}؟ | Do you want the {tool} count?
+confirm_default | قصدك "{text}"؟ | Did you say "{text}"?
+confirm_negated_tool | فهمت إنك قلت لأ على الـ {tool}. مش هعمل حاجة، صح؟ | You said no to the {tool}. I won't do anything, right?
+confirm_negated | فهمت إن ده نفي. مش هعمل حاجة، صح؟ | That sounded like a "don't". I won't do anything, right?
+negation_ack | تمام، مش هعمل حاجة. | OK, I won't do anything.
+cancelled | تمام، لغيت. | OK, cancelled.
+negation_cancelled | تمام، مش هعمل حاجة. لو عايز حاجة قولها تاني. | OK, I won't do anything. Say the command again if you need something.

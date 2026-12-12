@@ -29,29 +29,55 @@ SEGMENT = SpeechSegment(7, 100, 2100, np.zeros(32000, dtype=np.float32))
 
 def test_joins_text_and_keeps_timing():
     fake = FakeModel(part(" هات ", -0.1), part(" الـ clamp", -0.1))
+    fake.parts[1].start, fake.parts[1].end = 1.0, 2.0
     t = WhisperAsr(model=fake, terms="clamp").transcribe(SEGMENT)
     assert t.text == "هات الـ clamp"
     assert (t.segment_id, t.start_ms, t.end_ms) == (7, 100, 2100)
     assert t.confidence == 0.905 and not t.uncertain
     assert fake.options["no_repeat_ngram_size"] == 3
-    assert fake.options["hotwords"] == "clamp" and fake.options["language"] == "ar"
+    assert fake.options["hotwords"] == "clamp" and fake.options["language"] is None
+    assert fake.options["multilingual"] is True
+    assert fake.options["chunk_length"] == 10
+    assert fake.options["word_timestamps"] is True
+    assert t.language_probability == 0.9
+    assert [(p["start_ms"], p["end_ms"]) for p in t.segments] == [(100, 1100), (1100, 2100)]
+    assert not t.uncertainty_reasons
+
+
+def test_alias_metadata_preserves_raw_transcript():
+    fake = FakeModel(part("spoken", -0.1))
+    t = WhisperAsr(model=fake, aliases={"spoken": "clamp"}).transcribe(SEGMENT)
+    assert t.raw_text == "spoken"
+    assert t.normalized_text == "clamp"
+    assert t.terminology_matches == [{"source": "spoken", "normalized": "clamp"}]
 
 
 def test_nothing_recognised():
     t = WhisperAsr(model=FakeModel()).transcribe(SEGMENT)
     assert t.text == "" and t.confidence == 0.0 and t.uncertain
+    assert t.uncertainty_reasons == ["empty_transcript"]
 
 
 def test_low_confidence_is_marked():
     assert WhisperAsr(model=FakeModel(part("x", -0.8))).transcribe(SEGMENT).uncertain
 
 
+def test_high_no_speech_probability_is_reported():
+    item = SimpleNamespace(text="You", avg_logprob=-0.8, start=0.0, end=1.0,
+                           no_speech_prob=0.95)
+    transcript = WhisperAsr(model=FakeModel(item)).transcribe(SEGMENT)
+    assert transcript.uncertain
+    assert "high_no_speech_probability" in transcript.uncertainty_reasons
+    assert transcript.segments[0]["no_speech_probability"] == 0.95
+
+
 def test_only_arabic_or_english_is_chosen():
     other = FakeModel(part("x", -0.1), languages=[("fr", 0.6), ("en", 0.3), ("ar", 0.1)])
     assert WhisperAsr(model=other).transcribe(SEGMENT).language == "en"
-    assert other.options["language"] == "en"
+    assert other.options["language"] is None and other.options["multilingual"] is True
     arabic = FakeModel(part("x", -0.1), languages=[("fa", 0.7), ("ar", 0.2), ("en", 0.1)])
     assert WhisperAsr(model=arabic).transcribe(SEGMENT).language == "ar"
+    assert arabic.options["language"] is None and arabic.options["multilingual"] is True
 
 
 def test_load_terms(tmp_path):

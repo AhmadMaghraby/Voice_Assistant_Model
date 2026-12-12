@@ -1,0 +1,167 @@
+# قواعد النية. كل سطر قاعدة: النية | النمط | الثقة (اختياري) | باراميترز (اختياري)
+# من غير تشكيل ولا ترقيم. الكتابة بتتوحد لوحدها (أ/إ/آ -> ا، ة -> ه، ى -> ي، حروف إنجليزي صغيرة)،
+# و"ال" لوحدها و the / a / an بيتشالوا من الجملة قبل المطابقة، فما تكتبهمش في النمط.
+#
+# النمط كلمات ورا بعض، بيتدور عليها في أي حتة في الجملة:
+#   كلمة          لازم تيجي هنا بالظبط ("و" لازقة في أولها مقبولة: "وفين" = "فين")
+#   أ/ب/ج         واحدة من دول
+#   [كلمة]        اختيارية، و[أ/ب] واحدة اختيارية
+#   *             من 0 لـ 3 كلمات أي حاجة
+#   {tool}        أداة من tools.txt. لو مكانها كلمة مش معروفة، الماتش يبقى ناقص (ثقة 0.6) وبيطلب تأكيد
+#   {tool?}       أداة لو موجودة، ومش لازم
+#   {step}        من 1 لـ 4 كلمات: اسم الخطوة زي ما اتقال
+#   {text}        من 1 لـ 10 كلمات: نص حر (للتفكير)
+#   ^ في الأول أو $ في الآخر: النمط لازم يبدأ مع أول الجملة أو يخلص مع آخرها
+#
+# الثقة: 1.0 لو مش مكتوبة. أقل من 1.0 = ماتش ناقص، وبيطلب تأكيد.
+# الباراميترز: مفتاح=قيمة مفصولين بفاصلة (مثلًا power=on).
+# لو أكتر من نية اتطابقت بنفس الثقة، النتيجة بتطلب تأكيد. جوه نفس الثقة، النمط اللي فيه كلمات ثابتة أكتر بيكسب.
+#
+# أسطر الإعدادات:
+#   @needs_tool    نوايا لازم يكون فيها أداة معروفة، وإلا تطلب تأكيد
+#   @tool_intents  نوايا بيتسجل فيها اسم الأداة (لو النمط ما فيهوش {tool}، بتتاخد من الجملة لو أداة واحدة بس)
+#   @answer        ردود على سؤال تأكيد. النفي فيها ما بيطلبش تأكيد
+@needs_tool request_tool, ask_tool_location, equipment_action
+@tool_intents request_tool, ask_tool_location, equipment_action, count_items, set_reminder
+@answer confirm, cancel
+
+# ---- request_tool: طلب أداة
+request_tool | هات/هاتلي/هاتي/ناولني/ناولنا/اديني/ادينا/اعطني/اعطيني * {tool}
+request_tool | جيب/جيبلي/جيبي/عطني/عطيني/عطنا * {tool}
+request_tool | عايز/عاوز/عايزه/عاوزه/محتاج/محتاجه/محتاجين/عايزين * {tool}
+request_tool | احتاج/نحتاج/اريد/نريد [الي] * {tool}
+request_tool | من فضلك * {tool}
+request_tool | give/hand/pass/get/bring me * {tool}
+request_tool | i/we need * {tool}
+request_tool | i/we want * {tool}
+request_tool | can/could i have * {tool}
+
+# ---- ask_tool_location: فين الأداة
+ask_tool_location | فين * {tool}
+ask_tool_location | اين * {tool}
+ask_tool_location | {tool} فين
+ask_tool_location | where is/are * {tool}
+ask_tool_location | wheres * {tool}
+
+# ---- equipment_action: تشغيل أو إيقاف جهاز (external)
+equipment_action | شغل/شغلي/شغلوا/افتح * {tool} | 1.0 | power=on
+equipment_action | وقف/وقفي/وقفوا/اوقف/اقفل/قفل/طفي * {tool} | 1.0 | power=off
+equipment_action | اوقف تشغيل * {tool} | 1.0 | power=off
+equipment_action | turn/switch on * {tool} | 1.0 | power=on
+equipment_action | turn/switch {tool} on | 1.0 | power=on
+equipment_action | start * {tool} | 1.0 | power=on
+equipment_action | turn/switch off * {tool} | 1.0 | power=off
+equipment_action | turn/switch {tool} off | 1.0 | power=off
+equipment_action | stop * {tool} | 1.0 | power=off
+
+# ---- ask_step: إحنا في أنهي خطوة
+ask_step | احنا في انهي/اني/اي step/خطوه
+ask_step | احنا فين في العمليه
+ask_step | ايه الخطوه اللي بعد كده
+ask_step | ايه/ما/ماهي [هي] الخطوه الجايه/التاليه/الحاليه/اللي/الجديده
+ask_step | الخطوه الجايه/التاليه/الحاليه [ايه/ايه هي]
+ask_step | ايه step اللي بعد كده
+ask_step | ايه اللي بعد كده
+ask_step | next/current step
+ask_step | which/what step
+ask_step | where are we in procedure/operation/surgery
+ask_step | what is next
+ask_step | whats next
+ask_step | في اي خطوه نحن
+
+# ---- report_step: تسجيل خطوة
+report_step | سجل/سجلي [ان] {step} بدات/بدا/ابتدت/ابتدا/خلصت/خلص/انتهت/انتهي/اتعملت/اتعمل
+report_step | سجل/سجلي وقت {step}
+report_step | سجل/سجلي {step}
+report_step | mark/log/record {step} time
+report_step | mark/log/record {step}
+report_step | {step} started/done/finished/complete/completed | 0.8
+report_step | {step} has/is started/done/finished/complete/completed | 0.8
+
+# ---- ask_missing: نسيت حاجة
+ask_missing | نسيت/نسينا حاجه
+ask_missing | ما/ماذا [الذي] تبقي [من الخطوات]
+ask_missing | ايه اللي فاضل [من الخطوات]
+ask_missing | نسيت/نسينا شيئا/شيء/حاجه
+ask_missing | فيه/في حاجه ناقصه
+ask_missing | فاضل ايه
+ask_missing | هل هناك شيء ناقص
+ask_missing | did i/we forget/miss anything/something
+ask_missing | anything/something missing
+ask_missing | what is/whats left
+ask_missing | what did i/we forget/miss
+
+# ---- count_items: عد الأدوات (بيرد باللي متسجل بس)
+count_items | عد/عدي/عدوا [كل] {tool?}
+count_items | شوف/شوفي/اعرف/احسب عدد {tool?}
+count_items | كم {tool}
+count_items | عندنا/معانا كام {tool?}
+count_items | كام {tool} بره/برا/عندنا/معانا/فاضلين
+count_items | كم عدد [قطع] {tool?}
+count_items | كم {tool} لدينا/خارج
+count_items | count {tool?}
+count_items | how many {tool?}
+count_items | انتهينا من العد
+count_items | خلصنا العد
+count_items | العد خلص
+count_items | is/are count done/complete/finished
+
+# ---- dismiss_alert: وقف التنبيه
+dismiss_alert | وقف/وقفي/اوقف/اقفل/قفل/اسكت/سكت/الغي/الغي التنبيه/الانذار/الصوت/الالارم
+dismiss_alert | stop/dismiss/silence/mute/cancel/clear alert/alarm/warning
+dismiss_alert | stop/dismiss/silence/mute/cancel/clear * alert/alarm/warning
+
+# ---- repeat_last: عيد آخر حاجة
+repeat_last | عيد/عيدي/اعد اخر حاجه
+repeat_last | عيد/عيدي اللي قلته/قولته/قلتيه
+repeat_last | عيد/عيدي/قول/قولي تاني
+repeat_last | عيد/عيدي/اعد ما قلته/قلت/قلتيه
+repeat_last | اعد/كرر ما قلته
+repeat_last | اعد/كرر الكلام/اخر
+repeat_last | repeat [last/that/it]
+repeat_last | say again
+repeat_last | say that again
+repeat_last | come again
+
+# ---- set_reminder: فكرني
+set_reminder | فكرني/فكرنا/ذكرني/ذكرنا [ب/ان] {text}
+set_reminder | remind me/us [to/about] {text}
+
+# ---- ask_vital: علامات حيوية (محتاجة مونيتور، external)
+ask_vital | blood pressure | 1.0 | vital=blood_pressure
+ask_vital | ضغط الدم | 1.0 | vital=blood_pressure
+ask_vital | الضغط كام | 1.0 | vital=blood_pressure
+ask_vital | ضغطه كام | 1.0 | vital=blood_pressure
+ask_vital | what is * pressure | 1.0 | vital=blood_pressure
+ask_vital | heart rate | 1.0 | vital=heart_rate
+ask_vital | pulse | 1.0 | vital=heart_rate
+ask_vital | النبض | 1.0 | vital=heart_rate
+ask_vital | نبض القلب | 1.0 | vital=heart_rate
+ask_vital | oxygen/saturation/sats/spo2 | 1.0 | vital=oxygen
+ask_vital | الاكسجين | 1.0 | vital=oxygen
+ask_vital | نسبه الاكسجين | 1.0 | vital=oxygen
+ask_vital | temperature | 1.0 | vital=temperature
+ask_vital | الحراره | 1.0 | vital=temperature
+
+# ---- close_checklist: قفل الـ checklist
+close_checklist | اقفل/قفل/اقفلي/خلص/انهي checklist
+close_checklist | close/finish/complete/end checklist
+
+# ---- staff_instruction: كلام الدكتور للفريق (بيتعامل معاه كـ other: المساعد ما يردش)
+# من غير الجزء ده، أي جملة فيها أداة وما اتفهمتش كان المساعد هيسأل عنها.
+staff_instruction | شيل/شيلي/شيلوا/ركب/ركبي/اقطع/اقطعي/ثبت/ثبتي/جهز/جهزي/حط/حطي/سيب/سيبي/ازل/امسك/مسك/حرك/خلي * {tool}
+staff_instruction | remove/cut/hold/place/put/leave/secure/prepare/move/insert/keep * {tool}
+
+# ---- ردود التأكيد: لازم تكون الجملة كلها
+confirm | ^ايوه/ايوا/اه/اكيد/تمام/ماشي/نعم/صح/مظبوط/بالظبط/اوكي/اوك$
+confirm | ^ايوه/ايوا/اه/نعم تمام/صح/اكيد/كده$
+confirm | ^yes/yeah/yep/yup/correct/confirm/confirmed/ok/okay/sure/right$
+confirm | ^yes please/correct/confirm$
+cancel | ^لا/لاء/لاه$
+cancel | ^لا لا$
+cancel | ^لا مش كده/ده/دي$
+cancel | ^لا شكرا$
+cancel | ^الغي/الغيه/الغيها/لغي$
+cancel | ^no/nope/cancel/negative$
+cancel | ^no thanks/thank you$
+cancel | ^no cancel$

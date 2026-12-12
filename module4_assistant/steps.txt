@@ -1,0 +1,12 @@
+# !!! PLACEHOLDER: مثال عام للتجربة بس، مش محتوى طبي ومش خطوات عملية حقيقية. التيم لازم يبدّله. !!!
+#
+# خطوات العملية بالترتيب. كل سطر: id | الاسم بالعربي | الاسم بالإنجليزي | كلمات بتشاور عليها (مفصولة بفاصلة)
+# الكلمات بتتطابق بعد التوحيد (أ/إ/آ -> ا، ة -> ه). الاسم بالعربي والإنجليزي بيتحسبوا كلمات كمان.
+# الكلمة لازم تشاور على خطوة واحدة بس.
+start | بداية العملية | start of the operation | بداية, البداية, start, start time, بدء العملية
+timeout | مراجعة ما قبل الشق | pre-incision check | time out, timeout, المراجعة
+incision | الشق | incision | incision, الشق
+main | الجزء الأساسي | main part | main part, main step, الجزء الأساسي
+count | العد | count | count, gauze count, عد الشاش
+closure | القفل | closure | closure, القفل, closing, الخياطة
+end | نهاية العملية | end of the operation | نهاية, النهاية, end, end time
