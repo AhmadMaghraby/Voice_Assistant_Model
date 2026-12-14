@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from model2_asr.evaluate import edit_distance
+
 from .normalize import normalize_text, normalize_word
 
 HERE = Path(__file__).parent
@@ -13,6 +15,7 @@ NEGATION_FILE = HERE / "negation.txt"
 STAR_MAX = 3
 SLOT_SIZES = {"step": (1, 4), "text": (1, 10)}
 UNKNOWN_TOOL_CONFIDENCE = 0.6
+NEAR_MIN_LETTERS = 4  # shorter words have too many real neighbours
 
 
 def _lines(path: Path):
@@ -140,6 +143,30 @@ def detect_negation(words: list, rules: NegationRules):
     return cues, out
 
 
+# ---------------- misheard words
+
+def _near(word: str, targets: set) -> Optional[str]:
+    """The target exactly one letter away from the word, if any."""
+    return next((t for t in sorted(targets)
+                 if len(t) >= NEAR_MIN_LETTERS and abs(len(t) - len(word)) <= 1
+                 and edit_distance(list(word), list(t)) == 1), None)
+
+
+def near_negations(words: list, rules: NegationRules, known: set) -> list:
+    """Words that may be a misheard negation ("nefer", "do nod"): worth asking about."""
+    found = [w for w in words if w not in known and _near(w, rules.words)]
+    pairs = {"".join(p) for p in rules.phrases if len(p) == 2}
+    return found + [f"{a} {b}" for a, b in zip(words, words[1:]) if _near(a + b, pairs)]
+
+
+def near_tools(words: list, tools: dict, tool_spans: dict, known: set) -> list:
+    """Words that may be a misheard tool name ("clamb"), outside the tools already found."""
+    inside = {i for start, spans in tool_spans.items() for end, _ in spans for i in range(start, end)}
+    targets = {word for key in tools for word in key}
+    return [w for i, w in enumerate(words)
+            if i not in inside and w not in known and w not in targets and _near(w, targets)]
+
+
 # ---------------- patterns
 
 @dataclass
@@ -176,6 +203,10 @@ class RuleSet:
     needs_tool: set
     tool_intents: set
     answer_intents: set
+
+    def known_words(self) -> set:
+        """Every fixed word of every pattern: understood, so not a misheard word."""
+        return {option for rule in self.rules for e in rule.elements for option in e.options}
 
 
 def parse_pattern(pattern: str) -> tuple:

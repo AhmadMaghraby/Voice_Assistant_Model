@@ -4,6 +4,7 @@ The ASR term aliases (and their NFC handling) run first, so a known Arabic
 spelling of an English term is matched like the English term.
 """
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from model2_asr.aliases import apply_aliases, load_aliases
@@ -39,7 +40,9 @@ def normalize_word(word: str) -> str:
 
 
 def _words(text: str) -> list:
-    text = apply_aliases(text or "", ALIASES)
+    # diacritics go first: they are not letters, so "شغّل" would be cut in two below
+    text = DIACRITICS.sub("", unicodedata.normalize("NFC", text or ""))
+    text = apply_aliases(text, ALIASES)
     text = re.sub("['’`]", "", text)  # don't -> dont
     text = re.sub(r"[^\w\s]|_", " ", text)  # punctuation, Arabic ، ؟ ؛ included
     # "الـclamp": split Arabic letters glued to Latin ones

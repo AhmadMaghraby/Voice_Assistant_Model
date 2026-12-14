@@ -1,13 +1,14 @@
 """Recording and microphone input through VAD/ASR to structured perception events."""
+import time
 from dataclasses import replace
-from typing import Callable, Optional, Protocol
+from typing import Callable, Iterable, Iterator, Optional, Protocol, Union
 from uuid import uuid4
 
 import numpy as np
 
 from model1_vad import Segmenter, VadConfig
 from shared.audio import AudioData, PreprocessConfig, convert_audio, preprocess_audio
-from shared.contracts import PerceptionEvent, SAMPLE_RATE, SpeechSegment, Transcript
+from shared.contracts import AudioGap, PerceptionEvent, SAMPLE_RATE, SpeechSegment, Transcript
 
 
 class AsrModel(Protocol):
@@ -70,39 +71,88 @@ class PerceptionPipeline:
                 end_ms=speech.end_ms + offset_ms,
                 source=input_source,
             )
-            transcript = self.asr.transcribe(speech)
-            transcript.source = input_source
-            transcript.sample_rate = SAMPLE_RATE
-            transcript.preprocessing_applied = list(preprocessing)
-            transcript.processing_metadata = dict(transcript.processing_metadata)
-            transcript.processing_metadata.update({"input_clipped": clipped})
-
-            event = PerceptionEvent(
-                event_id=uuid4().hex,
-                modality="audio",
-                source=input_source,
-                sample_rate=SAMPLE_RATE,
-                timestamp_start=transcript.start_ms / 1000.0,
-                timestamp_end=transcript.end_ms / 1000.0,
-                detected_language=transcript.language,
-                language_probability=transcript.language_probability,
-                raw_transcript=transcript.raw_text,
-                normalized_transcript=transcript.normalized_text,
-                segments=list(transcript.segments),
-                terminology_matches=list(transcript.terminology_matches),
-                preprocessing_applied=list(preprocessing),
-                uncertain=transcript.uncertain,
-                uncertainty_reasons=list(transcript.uncertainty_reasons),
-                processing_metadata={
-                    **transcript.processing_metadata,
-                    "confidence": transcript.confidence,
-                },
-                session_id=active_session,
-            )
-            events.append(event)
-            if self.event_callback is not None:
-                self.event_callback(event)
+            events.append(self._transcribe(speech, preprocessing, clipped, active_session))
         return events
+
+    def process_stream(self, chunks: Iterable[Union[np.ndarray, AudioGap]],
+                       source: str = "microphone",
+                       on_discard: Optional[Callable[[str], None]] = None,
+                       lag: Callable[[], float] = lambda: 0.0,
+                       ) -> Iterator[PerceptionEvent]:
+        """Live input: 512-sample 16 kHz chunks in, one event per finished sentence out.
+
+        An AudioGap drops the unfinished sentence, because half a command can mean
+        the opposite of the whole one. on_discard(reason) reports lost speech.
+        lag() is the age in seconds of the last chunk. With the ASR time it gives
+        live_delay_s in the event: how long ago the sentence was really said.
+        """
+        segmenter = Segmenter(self.vad_model, self.vad_config)
+        position = run_start = 0  # samples since the stream started
+        for chunk in chunks:
+            if isinstance(chunk, AudioGap):
+                if on_discard and (segmenter.in_speech or chunk.reason != "assistant speaking"):
+                    on_discard(chunk.reason)
+                segmenter.reset()
+                position += chunk.samples
+                run_start = position
+                continue
+            position += len(chunk)
+            speech = segmenter.push(chunk)
+            if speech:
+                yield self._live_event(speech, run_start, source, lag())
+        speech = segmenter.flush()
+        if speech:
+            yield self._live_event(speech, run_start, source, lag())
+
+    def _live_event(self, speech: SpeechSegment, run_start: int, source: str,
+                    lag: float) -> PerceptionEvent:
+        waited = lag + self.vad_config.min_silence_ms / 1000  # the silence that closed the sentence
+        started = time.monotonic()
+        offset_ms = run_start * 1000 // SAMPLE_RATE
+        prepared = preprocess_audio(speech.audio, self.preprocess_config, SAMPLE_RATE, source)
+        speech = replace(speech, audio=prepared.samples, source=source,
+                         start_ms=speech.start_ms + offset_ms, end_ms=speech.end_ms + offset_ms)
+        return self._transcribe(speech, prepared.preprocessing_applied, prepared.clipped,
+                                self.session_id, lambda: waited + time.monotonic() - started)
+
+    def _transcribe(self, speech: SpeechSegment, preprocessing: list, clipped: bool,
+                    session_id: str,
+                    delay: Optional[Callable[[], float]] = None) -> PerceptionEvent:
+        """Run the ASR on one sentence, build its event and send it to the callback."""
+        transcript = self.asr.transcribe(speech)
+        transcript.source = speech.source
+        transcript.sample_rate = SAMPLE_RATE
+        transcript.preprocessing_applied = list(preprocessing)
+        transcript.processing_metadata = dict(transcript.processing_metadata)
+        transcript.processing_metadata.update({"input_clipped": clipped})
+        if delay is not None:
+            transcript.processing_metadata["live_delay_s"] = delay()
+
+        event = PerceptionEvent(
+            event_id=uuid4().hex,
+            modality="audio",
+            source=speech.source,
+            sample_rate=SAMPLE_RATE,
+            timestamp_start=transcript.start_ms / 1000.0,
+            timestamp_end=transcript.end_ms / 1000.0,
+            detected_language=transcript.language,
+            language_probability=transcript.language_probability,
+            raw_transcript=transcript.raw_text,
+            normalized_transcript=transcript.normalized_text,
+            segments=list(transcript.segments),
+            terminology_matches=list(transcript.terminology_matches),
+            preprocessing_applied=list(preprocessing),
+            uncertain=transcript.uncertain,
+            uncertainty_reasons=list(transcript.uncertainty_reasons),
+            processing_metadata={
+                **transcript.processing_metadata,
+                "confidence": transcript.confidence,
+            },
+            session_id=session_id,
+        )
+        if self.event_callback is not None:
+            self.event_callback(event)
+        return event
 
     def process_microphone(self, duration_s: float, device=None,
                            timestamp_offset_ms: Optional[int] = None,

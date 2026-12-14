@@ -2,8 +2,9 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
-from model2_asr import WhisperAsr, load_terms
+from model2_asr import AsrConfig, WhisperAsr, load_terms
 from shared.contracts import SpeechSegment
 
 
@@ -84,3 +85,15 @@ def test_load_terms(tmp_path):
     f = tmp_path / "terms.txt"
     f.write_text("# comment\nclamp\n\n suture \n", encoding="utf-8-sig")
     assert load_terms(f) == "clamp, suture"
+
+
+def test_model_path_points_to_a_converted_folder(tmp_path):
+    from model2_asr.whisper_asr import model_source
+    assert AsrConfig().model_path is None
+    assert model_source(AsrConfig()) == "large-v3-turbo"
+    for name in ("model.bin", "config.json", "tokenizer.json"):
+        (tmp_path / name).touch()
+    with pytest.raises(FileNotFoundError, match="missing preprocessor_config.json"):
+        model_source(AsrConfig(model_path=str(tmp_path)))
+    (tmp_path / "preprocessor_config.json").touch()
+    assert model_source(AsrConfig(model_path=str(tmp_path))) == str(tmp_path)

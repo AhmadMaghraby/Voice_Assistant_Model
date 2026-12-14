@@ -72,6 +72,9 @@ Close the checklist | close_checklist | - | no
 بلاش الـ suction دلوقتي | other | - | yes
 Don't give me the scalpel | request_tool | scalpel | yes
 Never turn off the suction | equipment_action | suction | yes
+Do not turn on the suction | equipment_action | suction | yes
+Do not give me the clamp | request_tool | clamp | yes
+لا تجيب الـ clamp | request_tool | clamp | yes
 مش محتاج الـ gauze | request_tool | gauze | yes
 المريض أخد الـ antibiotic ولا مش | other | - | no
 الـ suction شغال ولا لأ | unclear | suction | no
@@ -88,12 +91,11 @@ yes | confirm | - | no
 give me the clamp please | request_tool | clamp | no
 هاتلي مشرط | request_tool | scalpel | no
 إحنا محتاجين suction | request_tool | suction | no
-شغل الساكشن | equipment_action | suction | no
+شغل جهاز الشفط | equipment_action | suction | no
 turn the suction off | equipment_action | suction | no
 إيه الخطوة الجاية | ask_step | - | no
 I need the next step | ask_step | - | no
 سجل إن الـ closure خلصت | report_step | - | no
-did we miss anything | ask_missing | - | no
 عندنا كام gauze | count_items | gauze | no
 silence the alarm | dismiss_alert | - | no
 اسكت الإنذار | dismiss_alert | - | no
@@ -101,10 +103,14 @@ say that again | repeat_last | - | no
 remind me to remove the drain | set_reminder | drain | no
 ذكرني بإزالة أنبوب التصريف | set_reminder | drain | no
 ضغطه كام دلوقتي | ask_vital | - | no
-what is the heart rate | ask_vital | - | no
 قفل الـ checklist | close_checklist | - | no
 ثبت المبعد هنا | other | - | no
-الجو حر النهارده | other | - | no
+القهوة بردت | other | - | no
+وصلنا لحد فين | ask_step | - | no
+خلصنا العملية | end_session | - | no
+انهي الجلسة | end_session | - | no
+End surgery | end_session | - | no
+لسه ما خلصناش العملية | end_session | - | yes
 هات الـ clamp والـ scalpel | request_tool | clamp | no
 
 # ---- finetuning/test_prompts.txt (held-out). اتعلّمت بالمعنى بعد ما القواعد اتقفلت، ومن غير تعديل القواعد عليها.

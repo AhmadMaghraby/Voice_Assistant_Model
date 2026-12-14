@@ -18,6 +18,13 @@ class SpeechSegment:
 
 
 @dataclass
+class AudioGap:
+    """Live audio that was not listened to. Sentences are never joined across it."""
+    samples: int
+    reason: str  # "assistant speaking", "too much audio waiting", "audio lost by the driver"
+
+
+@dataclass
 class Transcript:
     """Output of Model 2 (ASR)."""
     segment_id: int

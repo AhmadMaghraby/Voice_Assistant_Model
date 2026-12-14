@@ -10,4 +10,4 @@ suture = suture, sutures, خيط, خيوط, خيطا
 retractor = retractor, retractors, مبعد, مباعد, مبعدات, مبعدا
 suction = suction, شفطا, شفط, أداة الشفط, أداة شفط, جهاز الشفط, جهاز شفط
 gauze = gauze, gauzes, شاش, قطع الشاش, قطعة شاش, قطع شاش
-drain = drain, drains, أنبوب التصريف, أنبوبة التصريف
+drain = drain, drains, أنبوب التصريف, أنبوب تصريف, أنبوبة التصريف

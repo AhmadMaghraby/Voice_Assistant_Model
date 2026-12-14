@@ -32,6 +32,14 @@ python -m model2_asr.test_asr "C:\real\file.ogg" --limit 3
 - `--terms` يبعت `terms.txt` كـ hint (مقفول افتراضيًا).
 - `[uncertain]`: ثقة الجملة أقل من 0.6، وما يتبنيش عليها تصرف من غير تأكيد.
 
+## المودل بعد الـ fine-tuning
+
+```python
+WhisperAsr(AsrConfig(model_path="outputs/converted"))
+```
+
+`model_path` فولدر ناتج من `finetuning/export_ctranslate2.py`. لو ناقصه ملف بيقف برسالة واضحة، وما بينزّلش حاجة. من غيره بيستخدم `large-v3-turbo` زي الأول.
+
 ## التقييم (validation)
 
 1. سجّل كل أمر من `commands.txt` في ملف لوحده، وسمّيه برقمه: `01.ogg`, `02.m4a` ... (بيقرا wav / ogg / mp3 / m4a).

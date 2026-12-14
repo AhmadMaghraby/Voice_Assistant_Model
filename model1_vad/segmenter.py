@@ -47,6 +47,11 @@ class Segmenter:
         self._last = 0       # last voiced position in _buf
         self._next_id = 0
 
+    @property
+    def in_speech(self) -> bool:
+        """A sentence has started and is not closed yet."""
+        return bool(self._buf)
+
     def push(self, chunk: np.ndarray) -> Optional[SpeechSegment]:
         if len(chunk) != CHUNK:
             raise ValueError(f"chunk must have {CHUNK} samples, got {len(chunk)}")

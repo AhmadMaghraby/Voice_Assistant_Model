@@ -33,6 +33,11 @@ def test_normalize_arabic_forms_and_articles():
     assert normalize_text("Don't give me THE scalpel!") == "dont give me scalpel"
 
 
+def test_diacritics_do_not_cut_a_word():
+    assert normalize_text("شغّل الشَّفط") == "شغل الشفط"
+    check("شغّل الـ suction", "equipment_action", "suction")
+
+
 def test_normalize_reuses_asr_aliases():
     assert normalize_text("فين الساكشن") == "فين suction"
 

@@ -1,5 +1,5 @@
 # ردود المساعد. كل سطر: المفتاح | الرد بالمصري | الرد بالإنجليزي
-# اللي بين {} بيتملي من الكود: {tool} {step} {next} {time} {steps} {count} {text}
+# اللي بين {} بيتملي من الكود: {tool} {step} {next} {time} {steps} {count} {text} {missing} {tools} {reminders}
 # الردود قصيرة. ما تكتبش رد بيوعد بحاجة المساعد مش بيعملها.
 
 # طلب أداة / مكانها
@@ -15,7 +15,7 @@ step_status_last | إحنا في {step}، ودي آخر خطوة. | We are at {s
 step_none_yet | لسه ما سجلناش أي خطوة. أول خطوة: {next}. | No step logged yet. First step: {next}.
 step_all_done | كل الخطوات اتسجلت. | All steps are logged.
 step_marked | سجلت {step} الساعة {time}. | Logged {step} at {time}.
-step_unknown | مش لاقي الخطوة دي في القايمة، ما سجلتش حاجة. | I can't find that step in the list; nothing logged.
+step_unknown | مش لاقي الخطوة "{text}" في القايمة، ما سجلتش حاجة. | I can't find the step "{text}" in the list; nothing logged.
 step_ambiguous | الكلام ده ممكن يكون أكتر من خطوة ({steps})، ما سجلتش حاجة. | That could be more than one step ({steps}); nothing logged.
 missing_some | الخطوات دي فاتت وما اتسجلتش: {steps}. | These steps were skipped and not logged: {steps}.
 missing_none | مفيش خطوات فاتت. فاضل {count} خطوات. | Nothing skipped. {count} steps left.
@@ -37,6 +37,10 @@ reminder_saved | سجلت التفكير: {text}. | Reminder saved: {text}.
 checklist_open_steps | لسه فيه {count} خطوات ما اتسجلتش. أقفل الـ checklist برضه؟ | {count} steps are not logged yet. Close the checklist anyway?
 checklist_closed | قفلت الـ checklist. | Checklist closed.
 
+# نهاية العملية: الملخص من اللي اتسجل بس
+session_summary | الجلسة انتهت. خطوات اتسجلت: {steps}. خطوات ما اتسجلتش: {missing}. أدوات اتطلبت: {tools}. تنبيهات اتقفلت: {count}. تفكيرات لسه موجودة: {reminders}. | Session ended. Steps logged: {steps}. Steps not logged: {missing}. Tools requested: {tools}. Alerts dismissed: {count}. Reminders still open: {reminders}.
+nothing | مفيش | none
+
 # أجهزة خارجية: مش بتتنفذ
 equipment_on | فهمت إنك عايز تشغل الـ {tool}، بس مفيش جهاز متوصل. | Understood: turn on the {tool}. No device is connected.
 equipment_off | فهمت إنك عايز تقفل الـ {tool}، بس مفيش جهاز متوصل. | Understood: turn off the {tool}. No device is connected.
@@ -51,6 +55,7 @@ confirm_equipment_on | عايز تشغل الـ {tool}؟ | Turn on the {tool}?
 confirm_equipment_off | عايز تقفل الـ {tool}؟ | Turn off the {tool}?
 confirm_report_step | أسجل {step}؟ | Log {step}?
 confirm_count_items | عايز العد بتاع الـ {tool}؟ | Do you want the {tool} count?
+confirm_end_session | أنهي الجلسة وأقول الملخص؟ | End the session and read the summary?
 confirm_default | قصدك "{text}"؟ | Did you say "{text}"?
 confirm_negated_tool | فهمت إنك قلت لأ على الـ {tool}. مش هعمل حاجة، صح؟ | You said no to the {tool}. I won't do anything, right?
 confirm_negated | فهمت إن ده نفي. مش هعمل حاجة، صح؟ | That sounded like a "don't". I won't do anything, right?

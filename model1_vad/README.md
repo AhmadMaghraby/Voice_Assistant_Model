@@ -29,6 +29,6 @@ python -m model1_vad.test_vad "C:\path\to\audio.wav"
 | ملف | وظيفته |
 |---|---|
 | `silero.py` | تحميل المودل وإرجاع احتمال الكلام |
-| `segmenter.py` | تحويل الاحتمالات لجمل (`SpeechSegment`) |
+| `segmenter.py` | تحويل الاحتمالات لجمل (`SpeechSegment`)، على ملف كامل أو حتة حتة (`push`) من المايك |
 | `test_vad.py` | تجربة على ملف |
 | `tests/` | اختبارات منطق التقطيع |

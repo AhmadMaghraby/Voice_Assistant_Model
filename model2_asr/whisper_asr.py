@@ -14,6 +14,7 @@ TERMS_FILE = Path(__file__).with_name("terms.txt")
 @dataclass
 class AsrConfig:
     model: str = "large-v3-turbo"
+    model_path: Optional[str] = None  # converted fine-tuned model folder; used instead of model
     device: str = "cpu"
     compute_type: str = "int8"
     language: str = "auto"  # "auto" picks ar or en per sentence; or force "ar" / "en"
@@ -23,6 +24,18 @@ class AsrConfig:
     no_repeat_ngram_size: int = 3  # counted in tokens, not words
     language_detection_window_s: Optional[int] = 10  # auto mode: detect language per shorter decode window
     max_no_speech_probability: float = 0.6
+
+
+def model_source(config: AsrConfig) -> str:
+    """Model name, or the local folder after checking it: a typo must not start a download."""
+    if config.model_path is None:
+        return config.model
+    missing = [name for name in ("model.bin", "config.json", "tokenizer.json", "preprocessor_config.json")
+               if not (Path(config.model_path) / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"not a converted faster-whisper model: {config.model_path} "
+                                f"(missing {', '.join(missing)})")
+    return str(config.model_path)
 
 
 def load_terms(path: Path = TERMS_FILE) -> str:
@@ -40,8 +53,9 @@ class WhisperAsr:
         self.cfg = config or AsrConfig()
         self.terms = terms
         if model is None:
+            source = model_source(self.cfg)
             from faster_whisper import WhisperModel
-            model = WhisperModel(self.cfg.model, device=self.cfg.device,
+            model = WhisperModel(source, device=self.cfg.device,
                                  compute_type=self.cfg.compute_type)
         self.model = model
 

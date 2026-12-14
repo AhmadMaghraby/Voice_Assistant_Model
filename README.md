@@ -7,16 +7,34 @@
 | `model1_vad/` | Model 1: Silero VAD ([طريقة التشغيل](model1_vad/README.md)) |
 | `model2_asr/` | Model 2: Whisper ([طريقة التشغيل](model2_asr/README.md)) |
 | `finetuning/` | تجميع داتا الـ fine-tuning ([طريقة التسجيل](finetuning/README.md)) |
-| `shared/` | كود مشترك بين المودلز |
+| `model3_intent/` | Model 3: فهم النية بالقواعد ([طريقة التشغيل](model3_intent/README.md)) |
+| `module4_assistant/` | Module 4: المساعد والردود ([طريقة التشغيل](module4_assistant/README.md)) |
+| `shared/` | كود مشترك بين المودلز، والتشغيل المباشر |
 
-## الحالة الحالية (2026-11-28)
+## التشغيل
+
+```powershell
+python -m shared.assistant_pipeline --text
+python -m shared.assistant_pipeline --wav recording.wav
+python -m shared.assistant_pipeline
+```
+
+بالكتابة (من غير مودلز)، أو على تسجيل، أو بالمايك (`Ctrl+C` يوقف). `--speaker tts` للرد بالصوت (محتاج `pip install pyttsx3`).
+
+```powershell
+python -m pytest -q
+```
+
+## الحالة الحالية (2026-12-12)
 
 | الجزء | الحالة |
 |---|---|
 | Model 1: VAD | خلص واتجرّب |
 | Model 2: ASR | الكود والتقييم خلصوا، **واقف على fine-tuning** لأن الدقة ضعيفة |
-| Model 3: Intent | شغال (قواعد فقط، متجرب على جمل مكتوبة، لسه ما اتجربش على تسجيلات حقيقية) |
-| Module 4: Assistant | شغال للأوامر الداخلية، والخارجية بترد "مفيش جهاز متوصل" |
+| Fine-tuning | الكود والـ notebook جاهزين، ولسه ما اتشغلوش على GPU. مستنيين التسجيلات |
+| Model 3: Intent | شغال (قواعد فقط، متجرب على جمل مكتوبة ودوشة مصطنعة، لسه ما اتجربش على نص Whisper من تسجيلات حقيقية) |
+| Module 4: Assistant | شغال للأوامر الداخلية، والخارجية بترد "مفيش جهاز متوصل". الخطوات مثال لازم يتبدل |
+| التشغيل المباشر | الكود جاهز ومتجرب على ملف صوت، لسه ما اتجربش بمايك |
 
 ### نتايج Model 2
 
@@ -34,7 +52,7 @@
 
 ## Model 2: واقفين فين ومحتاجين إيه
 
-**المرحلة الحالية:** تجميع داتا الـ fine-tuning. لسه ما عملناش أي تدريب.
+**المرحلة الحالية:** تجميع داتا الـ fine-tuning. كود التدريب جاهز ([الخطوات](finetuning/README.md))، ولسه ما عملناش أي تدريب.
 
 **اللي خلص:**
 - تشغيل Whisper بـ `faster-whisper` بعد VAD.
@@ -58,6 +76,6 @@
 **الخطوات الجاية بالترتيب:**
 1. تسجيل أوامر الفصحى والإنجليزي وقياسها (لسه ما اتقاستش).
 2. تجميع داتا التدريب، مع فصل تسجيلات للاختبار ما تدخلش في التدريب.
-3. Fine-tuning بـ LoRA على Colab، بمودل أساسي رخصته معروفة (`large-v3-turbo`).
+3. Fine-tuning بـ LoRA على Kaggle (`finetuning/kaggle_train.ipynb`)، بمودل أساسي رخصته معروفة (`large-v3-turbo`).
 4. تقييم المودل الجديد على تسجيلات الاختبار ومقارنته بالأرقام الحالية.
 5. حل السرعة.

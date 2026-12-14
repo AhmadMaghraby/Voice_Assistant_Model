@@ -56,6 +56,8 @@ equipment_action | stop * {tool} | 1.0 | power=off
 
 # ---- ask_step: إحنا في أنهي خطوة
 ask_step | احنا في انهي/اني/اي step/خطوه
+ask_step | وصلنا/وصلت لانهي/لاني/لاي step/خطوه
+ask_step | وصلنا [لحد/لغايه] فين
 ask_step | احنا فين في العمليه
 ask_step | ايه الخطوه اللي بعد كده
 ask_step | ايه/ما/ماهي [هي] الخطوه الجايه/التاليه/الحاليه/اللي/الجديده
@@ -92,15 +94,18 @@ ask_missing | what is/whats left
 ask_missing | what did i/we forget/miss
 
 # ---- count_items: عد الأدوات (بيرد باللي متسجل بس)
-count_items | عد/عدي/عدوا [كل] {tool?}
-count_items | شوف/شوفي/اعرف/احسب عدد {tool?}
+count_items | عد/عدي/عدوا [كل] {tool}
+count_items | عد/عدي/عدوا [كل/كله/الكل/كلهم/الادوات/حاجه/كلها]$
+count_items | شوف/شوفي/اعرف/احسب عدد {tool}
 count_items | كم {tool}
-count_items | عندنا/معانا كام {tool?}
+count_items | عندنا/معانا كام {tool}
 count_items | كام {tool} بره/برا/عندنا/معانا/فاضلين
-count_items | كم عدد [قطع] {tool?}
+count_items | كم عدد [قطع] {tool}
 count_items | كم {tool} لدينا/خارج
-count_items | count {tool?}
-count_items | how many {tool?}
+count_items | count {tool}
+count_items | count [everything/all]$
+count_items | how many {tool}
+count_items | how many$
 count_items | انتهينا من العد
 count_items | خلصنا العد
 count_items | العد خلص
@@ -146,6 +151,12 @@ ask_vital | الحراره | 1.0 | vital=temperature
 # ---- close_checklist: قفل الـ checklist
 close_checklist | اقفل/قفل/اقفلي/خلص/انهي checklist
 close_checklist | close/finish/complete/end checklist
+
+# ---- end_session: نهاية العملية (Module 4 دايما بيسأل قبل ما يقفل)
+end_session | خلصنا/انتهينا [من] العمليه/عمليه/الجلسه/جلسه
+end_session | انهي/انهوا/اقفل/قفل العمليه/عمليه/الجلسه/جلسه
+end_session | end/finish/close surgery/operation/procedure/session
+end_session | surgery/operation/procedure is finished/over/complete
 
 # ---- staff_instruction: كلام الدكتور للفريق (بيتعامل معاه كـ other: المساعد ما يردش)
 # من غير الجزء ده، أي جملة فيها أداة وما اتفهمتش كان المساعد هيسأل عنها.

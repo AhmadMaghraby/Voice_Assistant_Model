@@ -8,19 +8,23 @@ Model 3 only says what the sentence means. Here we decide what to do:
   first, and the next "yes"/"no" confirms or cancels.
 """
 import re
-from datetime import timedelta
+from dataclasses import replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
+from model3_intent.normalize import normalize_text
 from shared.contracts import Action, IntentResult, PerceptionEvent, Reply
 
 from .devices import DeviceGateway, NoDevices
 from .state import PendingConfirmation, SessionState
 
 REPLIES_FILE = Path(__file__).with_name("replies.txt")
+WAKE_WORDS_FILE = Path(__file__).with_name("wake_words.txt")
 CONFIRM_TIMEOUT_S = 30
 OTHER, CONFIRM, CANCEL, UNCLEAR = "other", "confirm", "cancel", "unclear"
 NEEDS_TOOL = {"request_tool", "ask_tool_location", "equipment_action"}
+ALWAYS_CONFIRM = {"end_session"}  # asked about even when clearly understood
 # intent -> action type. Anything listed in EXTERNAL affects the real world.
 EXTERNAL = {"equipment_action": "equipment", "ask_vital": "read_vital"}
 INTERNAL = {
@@ -34,17 +38,31 @@ INTERNAL = {
     "repeat_last": "repeat_last",
     "set_reminder": "set_reminder",
     "close_checklist": "close_checklist",
+    "end_session": "end_session",
 }
 
 
-def is_addressed(event: PerceptionEvent) -> bool:
-    """Was the sentence said to the assistant?
+def load_wake_words(path: Path = WAKE_WORDS_FILE) -> list:
+    """Normalized names of the assistant. Empty: every sentence is for the assistant."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    return [normalize_text(line) for line in lines if normalize_text(line) and line[0] != "#"]
 
-    TODO(wake word): the assistant's name / wake word is still under review.
-    When it is decided, check for it here, and only here. Until then every
-    sentence counts as addressed, and "other" sentences stay silent anyway.
-    """
-    return True
+
+def without_wake_word(text: str, wake_words: list) -> Optional[str]:
+    """The sentence without the name at its start or end; None when there is no name."""
+    words = text.split()
+    for size in range(1, len(words) + 1):
+        if normalize_text(" ".join(words[:size])) in wake_words:
+            return " ".join(words[size:])
+        if normalize_text(" ".join(words[-size:])) in wake_words:
+            return " ".join(words[:-size])
+    return None
+
+
+def is_addressed(event: PerceptionEvent, wake_words: list) -> bool:
+    """Was the sentence said to the assistant? Without wake words, always yes."""
+    text = event.normalized_transcript or event.raw_transcript or ""
+    return not wake_words or without_wake_word(text, wake_words) is not None
 
 
 def reply_language(event: PerceptionEvent) -> str:
@@ -73,18 +91,33 @@ class Assistant:
     def __init__(self, state: Optional[SessionState] = None,
                  devices: Optional[DeviceGateway] = None,
                  replies: Optional[dict] = None,
-                 confirm_timeout_s: float = CONFIRM_TIMEOUT_S):
+                 confirm_timeout_s: float = CONFIRM_TIMEOUT_S,
+                 wake_words: Optional[list] = None):  # None: wake_words.txt
         self.state = state or SessionState()
         self.devices = devices or NoDevices()
         self.replies = replies or load_replies()
         self.confirm_timeout = timedelta(seconds=confirm_timeout_s)
+        names = load_wake_words() if wake_words is None else map(normalize_text, wake_words)
+        self.wake_words = [name for name in names if name]
+
+    def without_name(self, event: PerceptionEvent) -> PerceptionEvent:
+        """The event Model 3 should read: "يا مساعد أيوه" is just "أيوه"."""
+        text = without_wake_word(event.normalized_transcript or event.raw_transcript or "",
+                                 self.wake_words)
+        return event if text is None else replace(event, normalized_transcript=text,
+                                                  raw_transcript=text)
 
     # ---------------- entry point
     def handle(self, intent: IntentResult, event: PerceptionEvent) -> Reply:
         language = reply_language(event)
-        if not is_addressed(event) or intent.intent == OTHER:
+        self._expire_pending(event)
+        # the answer to our own question does not need the assistant's name
+        pending, is_answer = self.state.pending, intent.intent in (CONFIRM, CANCEL)
+        if pending and is_answer and self._said_at(event) < pending.created_at:
+            return Reply("", language)  # said to someone else, before we even asked
+        answering = pending is not None and is_answer
+        if intent.intent == OTHER or not (answering or is_addressed(event, self.wake_words)):
             return Reply("", language)  # nobody asked us anything
-        self._expire_pending()
         if intent.intent in (CONFIRM, CANCEL):
             reply = self._answer(intent, language)
         else:
@@ -110,7 +143,7 @@ class Assistant:
             self.state.record("tool_missing", intent=intent.intent, event_id=event.event_id)
             action = Action("ask_repeat", {"intent": intent.intent}, "internal", "skipped")
             return Reply(self._say("tool_missing", language), language, [action])
-        if intent.needs_confirmation:
+        if intent.needs_confirmation or intent.intent in ALWAYS_CONFIRM:
             return self._ask("execute", intent, event, language)
         return self._execute(intent, event, language)
 
@@ -159,12 +192,19 @@ class Assistant:
             steps = self.state.find_steps(intent.step)
             name = steps[0].label(language) if len(steps) == 1 else intent.step
             return self._say("confirm_report_step", language, step=name)
+        if intent.intent == "end_session":
+            return self._say("confirm_end_session", language)
         text = event.normalized_transcript or event.raw_transcript
         return self._say("confirm_default", language, text=text)
 
-    def _expire_pending(self) -> None:
+    def _said_at(self, event) -> datetime:
+        """When the sentence was said; live recognition can finish much later."""
+        delay = event.processing_metadata.get("live_delay_s", 0)
+        return self.state.clock() - timedelta(seconds=delay)
+
+    def _expire_pending(self, event) -> None:
         pending = self.state.pending
-        if pending and self.state.clock() - pending.created_at > self.confirm_timeout:
+        if pending and self._said_at(event) - pending.created_at > self.confirm_timeout:
             self.state.record("confirmation_expired", intent=pending.intent.intent)
             self.state.pending = None
 
@@ -208,7 +248,7 @@ class Assistant:
             self.state.record(key, said=intent.step, event_id=event.event_id)
             names = self._join([s.label(language) for s in steps], language)
             action = self._action(intent, "skipped")
-            return Reply(self._say(key, language, steps=names), language, [action])
+            return Reply(self._say(key, language, steps=names, text=intent.step), language, [action])
         when = self.state.mark_step(steps[0])
         return self._done(intent, "step_marked", language, step=steps[0].label(language),
                           time=when.strftime("%H:%M"), params={"step": steps[0].id})
@@ -219,6 +259,7 @@ class Assistant:
             key = "step_none_yet" if upcoming else "step_all_done"
         else:
             key = "step_status" if upcoming else "step_status_last"
+        self.state.record("steps_read", event_id=event.event_id)
         return self._done(intent, key, language,
                           step=current.label(language) if current else "",
                           next=upcoming.label(language) if upcoming else "")
@@ -238,6 +279,7 @@ class Assistant:
 
     def _do_count_items(self, intent, event, language) -> Reply:
         tool, s = intent.tool, self.state
+        s.record("counts_read", tool=tool, event_id=event.event_id)
         if tool:
             if tool in s.item_counts:
                 key, count = "count_reported", s.item_counts[tool]
@@ -255,6 +297,7 @@ class Assistant:
 
     def _do_dismiss_alert(self, intent, event, language) -> Reply:
         if not self.state.alert_active:
+            self.state.record("alert_none", event_id=event.event_id)
             return self._done(intent, "alert_none", language, status="skipped")
         self.state.alert_active, self.state.alert_text = False, ""
         self.state.record("alert_dismissed", event_id=event.event_id)
@@ -263,6 +306,7 @@ class Assistant:
     def _do_repeat_last(self, intent, event, language) -> Reply:
         if not self.state.last_reply:
             return self._done(intent, "repeat_none", language, status="skipped")
+        self.state.record("reply_repeated", event_id=event.event_id)
         return Reply(self.state.last_reply, language, [self._action(intent, "done")])
 
     def _do_set_reminder(self, intent, event, language) -> Reply:
@@ -287,6 +331,22 @@ class Assistant:
         self.state.record("checklist_closed", remaining=[s.id for s in self.state.remaining_steps()])
         action = Action(INTERNAL["close_checklist"], {}, "internal", "done")
         return Reply(self._say("checklist_closed", language), language, [action])
+
+    def _do_end_session(self, intent, event, language) -> Reply:
+        s = self.state
+        s.ended = True
+        summary = s.summary()
+        s.record("session_ended", summary=summary, event_id=event.event_id)
+        nothing = self._say("nothing", language)
+        done = [f"{step.label(language)} {step.done_at:%H:%M}" for step in s.steps if step.done]
+        tools = [f"{name} {count}" for name, count in sorted(s.tool_requests.items()) if count]
+        missing = [step.label(language) for step in s.remaining_steps()]
+        return self._done(intent, "session_summary", language,
+                          steps=self._join(done, language) or nothing,
+                          missing=self._join(missing, language) or nothing,
+                          tools=self._join(tools, language) or nothing,
+                          count=summary["alerts_dismissed"],
+                          reminders=self._join(s.reminders, language) or nothing)
 
     # ---------------- helpers
     def _done(self, intent, key, language, status="done", params=None, **values) -> Reply:

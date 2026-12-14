@@ -8,7 +8,8 @@ from typing import Optional
 from shared.contracts import IntentResult, PerceptionEvent
 
 from .normalize import display_span, tokenize
-from .rules import detect_negation, find_tools, load_negation, load_rules, load_tools, match_rule
+from .rules import (detect_negation, find_tools, load_negation, load_rules, load_tools, match_rule,
+                    near_negations, near_tools)
 
 OTHER = "other"
 UNCLEAR = "unclear"  # a known tool was mentioned but no command was recognized
@@ -91,17 +92,26 @@ def classify_text(text: str, uncertain: bool = False,
     if rivals:
         confirm = True
         reasons.append("several intents matched: " + ", ".join([intent] + rivals))
-    if intent in ruleset.needs_tool and tool is None:
+    if best.unknown_tool:
         confirm = True
-        if best.unknown_tool:
-            reasons.append(f"unknown tool word '{best.unknown_tool}'")
-        else:
-            reasons.append("no tool found")
+        reasons.append(f"unknown tool word '{best.unknown_tool}'")
+    elif intent in ruleset.needs_tool and tool is None:
+        confirm = True
+        reasons.append("no tool found")
     if intent in ruleset.tool_intents and len(mentioned) > 1:
         confirm = True
         reasons.append("several tools mentioned: " + ", ".join(sorted(mentioned)))
     if cues and not is_answer:
         confirm = True
+    known = ruleset.known_words()
+    maybe_negation = near_negations(words, negation, known) if not cues else []
+    if maybe_negation:
+        confirm = True
+        reasons.append("possible misheard negation: " + ", ".join(maybe_negation))
+    maybe_tools = near_tools(match_words, tools, tool_spans, known)
+    if intent in ruleset.tool_intents and maybe_tools:
+        confirm = True
+        reasons.append("possible misheard tool: " + ", ".join(maybe_tools))
     if best.confidence < 1.0 and not best.unknown_tool:
         confirm = True
         reasons.append(f"partial match (confidence {best.confidence})")

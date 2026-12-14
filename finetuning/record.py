@@ -12,6 +12,7 @@ import numpy as np
 
 from . import dataset
 
+TAIL_S = 0.5  # keeps recording this long after the stop key, so the last word is not cut
 TYPE_NAMES = {"mixed": "مصري", "msa": "فصحى", "english": "English"}
 
 
@@ -21,6 +22,7 @@ class Recorder:
         self.prompts, self.folder, self.speaker = list(prompts), folder, speaker
         self.total, self.saved = len(prompts), 0
         self.stream, self.chunks, self.audio = None, [], None
+        self.stopping = False  # stop was pressed, the tail is still being recorded
 
         root.title(f"Recording - {speaker}")
         root.geometry("760x420")
@@ -54,7 +56,7 @@ class Recorder:
         self.status.config(text="دوس Space وابدأ الكلام", fg="black")
 
     def toggle(self):
-        if not self.prompts:
+        if not self.prompts or self.stopping:
             return
         if self.stream is None:
             self.chunks, self.audio = [], None
@@ -69,16 +71,24 @@ class Recorder:
                 return
             self.status.config(text="● بيسجل... دوس Space لما تخلص", fg="red")
         else:
-            self.stream.stop()
-            self.stream.close()
-            self.stream = None
-            self.audio = np.concatenate(self.chunks) if self.chunks else np.zeros(0, np.float32)
-            problem = dataset.audio_problem(self.audio)
-            if problem:
-                self.status.config(text=f"{problem} - دوس Space وعيد", fg="red")
-                self.audio = None
-            else:
-                self.status.config(text="Enter يحفظ  |  P يسمعك  |  Space يعيد", fg="green")
+            self.stopping = True
+            self.status.config(text="ثانية واحدة...", fg="red")
+            self.root.after(int(TAIL_S * 1000), self.finish)
+
+    def finish(self):
+        """Runs TAIL_S after the stop key."""
+        self.stream.stop()
+        self.stream.close()
+        self.stream, self.stopping = None, False
+        self.audio = np.concatenate(self.chunks) if self.chunks else np.zeros(0, np.float32)
+        # the tail must not make a too-short recording look long enough
+        spoken = self.audio[:max(0, len(self.audio) - int(TAIL_S * dataset.SAMPLE_RATE))]
+        problem = dataset.audio_problem(spoken)
+        if problem:
+            self.status.config(text=f"{problem} - دوس Space وعيد", fg="red")
+            self.audio = None
+        else:
+            self.status.config(text="Enter يحفظ  |  P يسمعك  |  Space يعيد", fg="green")
 
     def keep(self):
         if self.audio is not None and self.stream is None:

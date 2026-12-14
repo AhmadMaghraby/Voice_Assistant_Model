@@ -232,6 +232,24 @@ def test_question_expires(bot, clock):
     assert bot.state.tool_requests["clamp"] == 0
 
 
+def test_slow_recognition_does_not_expire_the_question(bot, clock):
+    say(bot, "هات الـ clamp", uncertain=True)
+    clock.now += timedelta(seconds=75)
+    answer = event("ايوه")
+    answer.processing_metadata["live_delay_s"] = 70.0  # said 5 seconds after the question
+    assert bot.handle(classify(answer), answer).actions[0].status == "done"
+
+
+def test_yes_said_before_the_question_does_not_confirm(bot, clock):
+    say(bot, "هات الـ clamp", uncertain=True)
+    clock.now += timedelta(seconds=5)
+    earlier = event("تمام")  # said to the nurse while the ASR was still busy
+    earlier.processing_metadata["live_delay_s"] = 8.0
+    assert bot.handle(classify(earlier), earlier).text == ""
+    assert bot.state.tool_requests["clamp"] == 0
+    assert say(bot, "ايوه").actions[0].status == "done"  # the question still waits
+
+
 def test_missing_tool_asks_to_repeat_without_pending(bot):
     reply = say(bot, "هات الحاجة دي")
     assert reply.text == "مش فاهم الأداة. قولها تاني؟"
