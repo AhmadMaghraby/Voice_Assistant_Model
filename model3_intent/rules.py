@@ -109,9 +109,6 @@ def detect_negation(words: list, rules: NegationRules):
         if i > 0 and words[i - 1] in rules.not_after:
             continue  # "ولا لأ" / "ولا مش": a question, not a negation
         has_next = i + 1 < len(words)
-        if word in rules.words and has_next:
-            cues.append(word)
-            continue
         phrase = next((p for p in rules.phrases
                        if tuple(words[i:i + len(p)]) == p and i + len(p) < len(words)), None)
         if phrase:
@@ -126,6 +123,9 @@ def detect_negation(words: list, rules: NegationRules):
                 matched = True
                 break
         if matched:
+            continue
+        if word in rules.words and has_next:
+            cues.append(word)
             continue
         for start, end in rules.circumfixes:
             stem = _strip(word, start, end)
@@ -175,6 +175,7 @@ class Element:
     options: tuple = ()
     optional: bool = False
     name: str = ""
+    known_only: bool = False  # {tool!}: an unknown word here is no match at all
 
 
 @dataclass
@@ -203,6 +204,8 @@ class RuleSet:
     needs_tool: set
     tool_intents: set
     answer_intents: set
+    powered: set = field(default_factory=set)  # tools that can be switched on and off
+    doubts: dict = field(default_factory=dict)  # intent -> words that make it doubtful
 
     def known_words(self) -> set:
         """Every fixed word of every pattern: understood, so not a misheard word."""
@@ -223,8 +226,8 @@ def parse_pattern(pattern: str) -> tuple:
             continue
         if word == "*":
             elements.append(Element("star"))
-        elif word in ("{tool}", "{tool?}"):
-            elements.append(Element("tool", optional=word == "{tool?}"))
+        elif word in ("{tool}", "{tool?}", "{tool!}"):
+            elements.append(Element("tool", optional=word == "{tool?}", known_only=word == "{tool!}"))
         elif word.startswith("{") and word.endswith("}") and word[1:-1] in SLOT_SIZES:
             elements.append(Element("slot", name=word[1:-1]))
         else:
@@ -236,10 +239,16 @@ def parse_pattern(pattern: str) -> tuple:
 
 
 def load_rules(path: Path = PATTERNS_FILE) -> RuleSet:
-    rules, settings = [], {"needs_tool": set(), "tool_intents": set(), "answer": set()}
+    rules, settings = [], {"needs_tool": set(), "tool_intents": set(), "answer": set(),
+                       "powered": set()}
+    doubts = {}
     for number, line in _lines(path):
         if line.startswith("@"):
             key, _, values = line[1:].partition(" ")
+            if key == "doubt":
+                intent, _, options = values.partition(" ")
+                doubts.setdefault(intent, set()).update(normalize_word(w) for w in options.split("/"))
+                continue
             if key not in settings:
                 raise ValueError(f"{path.name}:{number}: unknown setting @{key}")
             settings[key] |= {v.strip() for v in values.split(",") if v.strip()}
@@ -255,7 +264,8 @@ def load_rules(path: Path = PATTERNS_FILE) -> RuleSet:
                 params[key.strip()] = value.strip()
         elements, start, end = parse_pattern(parts[1])
         rules.append(Rule(parts[0], parts[1], elements, confidence, params, start, end, number))
-    return RuleSet(rules, settings["needs_tool"], settings["tool_intents"], settings["answer"])
+    return RuleSet(rules, settings["needs_tool"], settings["tool_intents"], settings["answer"],
+                   settings["powered"], doubts)
 
 
 @dataclass
@@ -308,7 +318,7 @@ def match_rule(rule: Rule, words: list, tool_spans: dict) -> Optional[Match]:
                 walk(ei + 1, end, _copy(m, tool=name, tool_span=(ti, end)))
             if e.optional:
                 walk(ei + 1, ti, m)
-            elif ti < n and ti not in tool_spans:
+            elif not e.known_only and ti < n and ti not in tool_spans:
                 walk(ei + 1, ti + 1, _copy(m, unknown_tool=words[ti]))
         elif e.kind == "slot":
             low, high = SLOT_SIZES[e.name]

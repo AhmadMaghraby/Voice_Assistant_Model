@@ -13,6 +13,7 @@ from .rules import (detect_negation, find_tools, load_negation, load_rules, load
 
 OTHER = "other"
 UNCLEAR = "unclear"  # a known tool was mentioned but no command was recognized
+EQUIPMENT = "equipment_action"
 STAFF = "staff_instruction"  # said to the team, not to the assistant: treated as "other"
 
 
@@ -98,6 +99,13 @@ def classify_text(text: str, uncertain: bool = False,
     elif intent in ruleset.needs_tool and tool is None:
         confirm = True
         reasons.append("no tool found")
+    if intent == EQUIPMENT and tool is not None and tool not in ruleset.powered:
+        confirm = True
+        reasons.append(f"{tool} cannot be switched on or off")
+    doubts = [w for w in match_words if w in ruleset.doubts.get(intent, ())]
+    if doubts:
+        confirm = True
+        reasons.append("may be about something else: " + ", ".join(doubts))
     if intent in ruleset.tool_intents and len(mentioned) > 1:
         confirm = True
         reasons.append("several tools mentioned: " + ", ".join(sorted(mentioned)))

@@ -136,27 +136,37 @@ def listen(assistant: AssistantPipeline, perception, device) -> None:
                                                 lag=microphone.lag))
 
 
-def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Surgery voice assistant")
+def build_parser(description: str) -> argparse.ArgumentParser:
+    """Input and speech model options, shared with intent_pipeline."""
+    parser = argparse.ArgumentParser(description=description)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--text", action="store_true", help="type sentences, no microphone or models")
     mode.add_argument("--wav", type=Path, help="use this recording instead of the microphone")
-    parser.add_argument("--speaker", choices=("print", "tts"), default="print")
-    parser.add_argument("--surgery", help="use module4_assistant/steps_<surgery>.txt")
     parser.add_argument("--model", help="faster-whisper model name (default: the AsrConfig one)")
     parser.add_argument("--model-path", help="folder of a converted fine-tuned model")
     parser.add_argument("--language", choices=("auto", "ar", "en"), default="auto")
     parser.add_argument("--beam", type=int, default=5)
     parser.add_argument("--device", type=lambda v: int(v) if v.isdigit() else v,
                         help="microphone index or name (default: the system one)")
+    return parser
+
+
+def parse_args(argv=None):
+    parser = build_parser("Surgery voice assistant")
+    parser.add_argument("--speaker", choices=("print", "tts"), default="print")
+    parser.add_argument("--surgery", help="use module4_assistant/steps_<surgery>.txt")
     return parser.parse_args(argv)
+
+
+def use_utf8() -> None:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
 
 
 def main(argv=None) -> int:
     args = parse_args(argv)
-    for stream in (sys.stdin, sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")
+    use_utf8()
     try:
         steps_path = steps_file(args.surgery)
         steps = load_steps(steps_path)

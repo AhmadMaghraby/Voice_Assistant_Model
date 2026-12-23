@@ -1,0 +1,136 @@
+# امتحان مقفول: اتكتب واتقسم عشوائي (seed 20261223) قبل أي تعديل في القواعد. ممنوع تعديل أي جملة هنا.
+# النص | النية | الأداة | منفي (yes/no) | باراميترز متوقعة (اختياري)
+
+@language egyptian
+هات خيط | request_tool | suture | no
+ممكن المشبك | request_tool | clamp | no
+هات المشرط والملقط | request_tool | scalpel | no
+إديني المشرط | request_tool | scalpel | no
+هاتلي الملقط لو سمحت | request_tool | forceps | no
+مش عايز المشرط | request_tool | scalpel | yes
+هو المبعد فين يا جماعة | ask_tool_location | retractor | no
+المشرط راح فين | ask_tool_location | scalpel | no
+اقفل الشفط | equipment_action | suction | no | power=off
+افتح الشفط | equipment_action | suction | no | power=on
+شغلي الشفط | equipment_action | suction | no | power=on
+إحنا وصلنا فين | ask_step | - | no
+هنعمل إيه بعد كده | ask_step | - | no
+ماتسجلش الخطوة دي | report_step | - | yes
+اكتب إن الشق خلص | report_step | - | no
+فاضل إيه لسه ماعملناهوش | ask_missing | - | no
+كام شاشة معانا | count_items | gauze | no
+عديتوا الشاش ولا لسه | count_items | gauze | no
+ماتقفلش الإنذار | dismiss_alert | - | yes
+بطل التنبيه | dismiss_alert | - | no
+ممكن تعيد اللي قلته | repeat_last | - | no
+قلت إيه | repeat_last | - | no
+ماتفكرنيش بالموضوع ده | set_reminder | - | yes
+حرارة المريض كام | ask_vital | - | no | vital=temperature
+الضغط كام دلوقتي | ask_vital | - | no | vital=blood_pressure
+خلصنا العملية الحمد لله | end_session | - | no
+لسه ماخلصناش العملية | end_session | - | yes
+ماشي | confirm | - | no
+لأ خلاص | cancel | - | no
+شيل الشاش من هنا | other | - | no
+النور ضعيف هنا | other | - | no
+حد يرد على التليفون | other | - | no
+الشفط صوته عالي | unclear | suction | no
+
+@language msa
+أريد المزيد من الشاش | request_tool | gauze | no
+نحتاج إلى مشبك آخر | request_tool | clamp | no
+لا أريد المشرط الآن | request_tool | scalpel | yes
+لست بحاجة إلى المبعد | request_tool | retractor | yes
+ناولني الملقط | request_tool | forceps | no
+أين المشرط | ask_tool_location | scalpel | no
+أوقف الشفط الآن | equipment_action | suction | no | power=off
+شغل جهاز الشفط من فضلك | equipment_action | suction | no | power=on
+لا تطفئ جهاز الشفط | equipment_action | suction | yes
+في أي مرحلة نحن | ask_step | - | no
+إلى أين وصلنا | ask_step | - | no
+سجل أن الشق قد بدأ | report_step | - | no
+لا تسجل هذه الخطوة | report_step | - | yes
+ما الخطوات المتبقية | ask_missing | - | no
+هل بقي شيء لم نفعله | ask_missing | - | no
+عد قطع الشاش | count_items | gauze | no
+أوقف صوت الإنذار | dismiss_alert | - | no
+لم أسمعك كرر من فضلك | repeat_last | - | no
+أعد ما قلته من فضلك | repeat_last | - | no
+ذكرني بعد الشاش | set_reminder | gauze | no
+ما معدل نبض القلب | ask_vital | - | no | vital=heart_rate
+كم درجة حرارة المريض | ask_vital | - | no | vital=temperature
+أنه الجلسة | end_session | - | no
+لم تنته العملية بعد | end_session | - | yes
+نعم | confirm | - | no
+لا ليس الآن | cancel | - | no
+المريض مستقر | other | - | no
+الغرفة باردة اليوم | other | - | no
+المشرط غير حاد | unclear | scalpel | no
+
+@language english
+Don't pass me the forceps yet | request_tool | forceps | yes
+I need another clamp | request_tool | clamp | no
+Can you hand me the forceps | request_tool | forceps | no
+Pass the gauze | request_tool | gauze | no
+I don't need the scalpel | request_tool | scalpel | yes
+Scalpel please | request_tool | scalpel | no
+Has anyone seen the retractor | ask_tool_location | retractor | no
+Do you know where the gauze is | ask_tool_location | gauze | no
+Don't stop the suction | equipment_action | suction | yes
+Suction on | equipment_action | suction | no | power=on
+Turn the suction on please | equipment_action | suction | no | power=on
+Suction off please | equipment_action | suction | no | power=off
+What do we do now | ask_step | - | no
+Tell me the current step | ask_step | - | no
+Log that the incision started | report_step | - | no
+Record the closure time | report_step | - | no
+Are we missing anything | ask_missing | - | no
+Count the clamps please | count_items | clamp | no
+How many clamps do we have | count_items | clamp | no
+Turn off that alarm | dismiss_alert | - | no
+Don't silence the alarm | dismiss_alert | - | yes
+What did you say | repeat_last | - | no
+Remind me to count the gauze before closing | set_reminder | gauze | no
+Don't remind me about that | set_reminder | - | yes
+What's the patient's temperature | ask_vital | - | no | vital=temperature
+What's the pressure now | ask_vital | - | no | vital=blood_pressure
+We are done with the surgery | end_session | - | no
+Go ahead | confirm | - | no
+No don't | cancel | - | no
+The patient looks stable | other | - | no
+Can someone fix the light | other | - | no
+Cut the suture shorter | other | - | no
+Is the suction working | unclear | suction | no
+
+@language mixed
+محتاج forceps من فضلك | request_tool | forceps | no
+مش عايز الـ clamp ده | request_tool | clamp | yes
+هات الـ gauze كله | request_tool | gauze | no
+مش محتاجين الـ drain | request_tool | drain | yes
+إديني الـ scalpel بسرعة | request_tool | scalpel | no
+الـ scalpel راح فين | ask_tool_location | scalpel | no
+اعمل stop للـ suction | equipment_action | suction | no | power=off
+افتح الـ suction | equipment_action | suction | no | power=on
+متوقفش الـ suction دلوقتي | equipment_action | suction | yes
+إيه الـ next step | ask_step | - | no
+إحنا في step كام | ask_step | - | no
+سجل الـ incision دلوقتي | report_step | - | no
+ماتسجلش الـ step دي | report_step | - | yes
+نسينا أي step | ask_missing | - | no
+كام clamp عندنا | count_items | clamp | no
+اعمل mute للـ alarm | dismiss_alert | - | no
+متقفلش الـ alarm | dismiss_alert | - | yes
+قول الـ last sentence تاني | repeat_last | - | no
+فكرني أعمل check على الـ drain | set_reminder | drain | no
+فكرني بالـ antibiotic كمان ساعة | set_reminder | - | no
+الـ oxygen saturation عاملة إيه | ask_vital | - | no | vital=oxygen
+الـ temperature بتاعة المريض كام | ask_vital | - | no | vital=temperature
+متقفلش الـ checklist لسه | close_checklist | - | yes
+لسه مخلصناش الـ surgery | end_session | - | yes
+انهي الـ session | end_session | - | no
+أيوه okay | confirm | - | no
+لأ cancel | cancel | - | no
+الـ patient حالته stable | other | - | no
+شد الـ suture شوية | other | - | no
+الـ meeting بكره الساعة تسعة | other | - | no
+الـ suction شغال | unclear | suction | no

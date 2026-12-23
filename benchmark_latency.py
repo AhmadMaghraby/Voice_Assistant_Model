@@ -84,8 +84,10 @@ def measure_speech(audio: np.ndarray, config, runs: int) -> list:
     try:
         from faster_whisper.utils import download_model
         from model2_asr import WhisperAsr
-        if config.model_path is None:
-            config.model_path = download_model(config.model, local_files_only=True)
+        from model2_asr.whisper_asr import model_source
+        source = model_source(config)
+        if not Path(source).is_dir():
+            config.model_path = download_model(source, local_files_only=True)
         asr = WhisperAsr(config)
         asr.transcribe(segments[0])  # warm up
         times = time_calls(asr.transcribe, segments, runs)

@@ -30,9 +30,17 @@ python -m shared.assistant_pipeline --wav recording.wav
 python -m shared.assistant_pipeline --speaker tts --model-path outputs\converted
 ```
 
-`--text` needs no models or microphone. The other two load Silero VAD and Whisper; a model that is not in the Hugging Face cache is downloaded on first use (about 1.6 GB), unless `--model-path` points to a local converted model. `Ctrl+C` stops, closes the microphone, and keeps the session log in `outputs/sessions/`. Spoken replies need the optional `pyttsx3` package; without it replies are printed.
+`--text` needs no models or microphone. The other two load Silero VAD and Whisper; a model that is not in the Hugging Face cache is downloaded on first use (about 1.6 GB), unless `--model-path` points to a local converted model. The default is the converted Egyptian model in `outputs/models/egyptian-turbo-int8`; without that folder a warning is shown and `large-v3-turbo` is used (see `model2_asr/README.md`). `--model large-v3-turbo` switches back. `Ctrl+C` stops, closes the microphone, and keeps the session log in `outputs/sessions/`. Spoken replies need the optional `pyttsx3` package; without it replies are printed.
 
 `shared.microphone.EchoGuard` mutes the microphone while a spoken reply plays and for half a second after. Audio that was not listened to reaches `process_stream` as an `AudioGap`, which discards the unfinished sentence instead of joining its halves.
+
+## Speech to intent as JSON
+
+```powershell
+python -m shared.intent_pipeline --wav recording.wav
+```
+
+Runs VAD, ASR and intent only, and prints one JSON object per sentence on stdout; messages go to stderr. Nothing is executed. Without `--wav` it listens to the microphone, and `--text` reads typed sentences from stdin. Act without asking only when `safe_to_act` is true.
 
 ## Checks before changing the intent rules
 
@@ -52,6 +60,6 @@ python benchmark_latency.py --wav recording.wav
 
 It never downloads anything: a stage whose model or voice is missing is printed as not measured.
 
-Measured on 2026-12-12 on a Ryzen 7 PRO 2700U (`large-v3-turbo`, CPU int8, beam 5, language `auto`, synthetic English speech): about 67 s of ASR per 1-2 s command, 1.4 ms for intent and 0.01 ms for the assistant. A fixed language took about 34 s on one sentence. Live use needs a GPU or a smaller model.
+Measured on 2026-12-12 on a Ryzen 7 PRO 2700U (`large-v3-turbo`, CPU int8, beam 5, language `auto`, synthetic English speech): about 67 s of ASR per 1-2 s command, 1.4 ms for intent and 0.01 ms for the assistant. Since 2026-12-23 `auto` encodes the audio once instead of twice, which takes about 36 s per command. Live use needs a GPU or a smaller model.
 
 The current mixed-language decoding experiment and its tradeoffs are documented in `ASR_STRATEGY.md`.

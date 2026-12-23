@@ -1,8 +1,11 @@
-"""Accuracy of Model 3 on its three labeled sets.
+"""Accuracy of Model 3 on its labeled sets, and false actions on unrelated speech.
 
 - development: examples.txt without the held-out v1 sentences
 - held-out v1: sentences of finetuning/test_prompts.txt (labels in examples.txt)
 - held-out v2: heldout.txt, sealed: fix the rules, never its sentences
+- development v2 (dev_v2.txt) and held-out v3 (heldout_v3.txt, sealed): one list of
+  Egyptian, MSA, English and mixed sentences, split at random before any tuning
+- unrelated.txt: sentences that are not for this assistant (MASSIVE dataset)
 
 An example is right only when intent, tool and negation all match.
 A wrong action is worse than a mistake: see is_wrong_action.
@@ -22,23 +25,52 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 EXAMPLES_FILE = HERE / "examples.txt"
 SEALED_FILE = HERE / "heldout.txt"
+DEV_V2_FILE = HERE / "dev_v2.txt"
+SEALED_V3_FILE = HERE / "heldout_v3.txt"
+UNRELATED_FILE = HERE / "unrelated.txt"
 DEV_FILES = [ROOT / "finetuning" / "prompts.txt", ROOT / "model2_asr" / "commands.txt"]
 HELD_OUT_FILE = ROOT / "finetuning" / "test_prompts.txt"
 PASSIVE = {"other", "unclear"}  # Module 4 executes nothing for these
+ANSWERS = {"confirm", "cancel"}  # they do nothing unless the assistant asked a question
 
 
-def load_examples(path: Path = EXAMPLES_FILE) -> list:
-    """[(text, intent, tool or None, negated)]"""
-    examples = []
+def _labeled_rows(path: Path):
+    """(line number, language or None, columns) per sentence; "@language x" opens a section."""
+    language = None
     for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
+        if line.startswith("@language "):
+            language = line.split(None, 1)[1].strip()
+            continue
         parts = [p.strip() for p in line.split("|")]
-        if len(parts) != 4 or parts[3] not in ("yes", "no"):
-            raise ValueError(f"{path.name}:{number}: expected 'text | intent | tool | yes/no'")
-        text, intent, tool, negated = parts
-        examples.append((text, intent, None if tool == "-" else tool, negated == "yes"))
-    return examples
+        if len(parts) not in (4, 5) or parts[3] not in ("yes", "no"):
+            raise ValueError(f"{path.name}:{number}: expected 'text | intent | tool | yes/no [| params]'")
+        yield number, language, parts
+
+
+def load_examples(path: Path = EXAMPLES_FILE, language: Optional[str] = None) -> list:
+    """[(text, intent, tool or None, negated)], optionally of one language section only."""
+    return [(text, intent, None if tool == "-" else tool, negated == "yes")
+            for _, section, (text, intent, tool, negated, *_) in _labeled_rows(path)
+            if language is None or section == language]
+
+
+def load_languages(path: Path) -> list:
+    """The language sections of a file, in order."""
+    return list(dict.fromkeys(section for _, section, _ in _labeled_rows(path) if section))
+
+
+def load_params(path: Path) -> dict:
+    """{text: expected params}, e.g. {"Suction off": {"power": "off"}}"""
+    return {parts[0]: dict([parts[4].split("=", 1)]) for _, _, parts in _labeled_rows(path)
+            if len(parts) == 5}
+
+
+def load_sentences(path: Path) -> list:
+    """Plain sentences, one per line."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
 def prompt_texts(path: Path) -> set:
@@ -86,7 +118,7 @@ def is_wrong_action(result, intent: str, tool: Optional[str], negated: bool,
                if key in expected)
 
 
-def evaluate(examples: list) -> dict:
+def evaluate(examples: list, params: Optional[dict] = None) -> dict:
     per_intent = defaultdict(lambda: [0, 0])
     mistakes, confirmations, wrong_actions = [], 0, 0
     for text, intent, tool, negated in examples:
@@ -95,13 +127,30 @@ def evaluate(examples: list) -> dict:
         per_intent[intent][0] += ok
         per_intent[intent][1] += 1
         confirmations += result.needs_confirmation
-        wrong_actions += is_wrong_action(result, intent, tool, negated)
+        wrong_actions += is_wrong_action(result, intent, tool, negated, (params or {}).get(text))
         if not ok:
             mistakes.append((text, (intent, tool, negated), result))
     right = sum(r for r, _ in per_intent.values())
     return {"right": right, "total": len(examples), "per_intent": dict(per_intent),
             "mistakes": mistakes, "confirmations": confirmations,
             "wrong_actions": wrong_actions}
+
+
+def false_actions(sentences: list) -> list:
+    """[(sentence, result)]: unrelated sentences the assistant would act on without asking."""
+    results = [(text, classify_text(text)) for text in sentences]
+    return [(text, r) for text, r in results
+            if not r.needs_confirmation and r.intent not in PASSIVE | ANSWERS]
+
+
+def report_languages(name: str, path: Path) -> None:
+    params = load_params(path)
+    print(f"\n== {name}, per language")
+    for language in load_languages(path):
+        scores = evaluate(load_examples(path, language), params)
+        print(f"   {language:9} {scores['right']:3}/{scores['total']:<3} "
+              f"({100 * scores['right'] / scores['total']:.1f}%)  asked {scores['confirmations']:2}  "
+              f"WRONG ACTIONS {scores['wrong_actions']}")
 
 
 def report(name: str, scores: dict) -> None:
@@ -133,6 +182,14 @@ def main(argv=None) -> int:
     report("development (prompts.txt, commands.txt, extra cases)", evaluate(dev))
     report("held-out v1 (test_prompts.txt)", evaluate(held))
     report("held-out v2 (heldout.txt)", evaluate(load_examples(SEALED_FILE)))
+    report("development v2 (dev_v2.txt)", evaluate(load_examples(DEV_V2_FILE), load_params(DEV_V2_FILE)))
+    report_languages("development v2", DEV_V2_FILE)
+    report_languages("held-out v3 (heldout_v3.txt)", SEALED_V3_FILE)
+    unrelated = load_sentences(UNRELATED_FILE)
+    false = false_actions(unrelated)
+    print(f"\n== unrelated speech (unrelated.txt): FALSE ACTIONS {len(false)}/{len(unrelated)}")
+    for text, result in false:
+        print(f"   {text} -> {result.intent}")
     if missing:
         print(f"\n{len(missing)} sentences of {HELD_OUT_FILE.name} have no label in {args.examples.name}")
     return 0

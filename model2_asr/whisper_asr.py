@@ -1,5 +1,6 @@
 """SpeechSegment -> Transcript using faster-whisper."""
 import math
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -9,11 +10,15 @@ from shared.contracts import SpeechSegment, Transcript
 from .aliases import apply_aliases, load_aliases
 
 TERMS_FILE = Path(__file__).with_name("terms.txt")
+BASE_MODEL = "large-v3-turbo"
+EGYPTIAN_MODEL = "egyptian-turbo"  # mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching, int8
+LOCAL_MODELS = {EGYPTIAN_MODEL: Path(__file__).parents[1] / "outputs/models/egyptian-turbo-int8"}
+MODEL_FILES = ("model.bin", "config.json", "tokenizer.json", "preprocessor_config.json")
 
 
 @dataclass
 class AsrConfig:
-    model: str = "large-v3-turbo"
+    model: str = EGYPTIAN_MODEL  # BASE_MODEL switches back to the original Whisper
     model_path: Optional[str] = None  # converted fine-tuned model folder; used instead of model
     device: str = "cpu"
     compute_type: str = "int8"
@@ -22,16 +27,26 @@ class AsrConfig:
     min_confidence: float = 0.6  # below this the transcript is marked uncertain
     repetition_penalty: float = 1.1
     no_repeat_ngram_size: int = 3  # counted in tokens, not words
-    language_detection_window_s: Optional[int] = 10  # auto mode: detect language per shorter decode window
+    language_detection_window_s: Optional[int] = None  # auto mode: split into windows this long (None: 30 s)
     max_no_speech_probability: float = 0.6
+
+
+def missing_files(folder) -> list:
+    return [name for name in MODEL_FILES if not (Path(folder) / name).is_file()]
 
 
 def model_source(config: AsrConfig) -> str:
     """Model name, or the local folder after checking it: a typo must not start a download."""
     if config.model_path is None:
-        return config.model
-    missing = [name for name in ("model.bin", "config.json", "tokenizer.json", "preprocessor_config.json")
-               if not (Path(config.model_path) / name).is_file()]
+        folder = LOCAL_MODELS.get(config.model)
+        if folder is None:
+            return config.model
+        if missing_files(folder):
+            warnings.warn(f"{config.model} is not in {folder}, using {BASE_MODEL} instead "
+                          "(see model2_asr/README.md)", stacklevel=2)
+            return BASE_MODEL
+        return str(folder)
+    missing = missing_files(config.model_path)
     if missing:
         raise FileNotFoundError(f"not a converted faster-whisper model: {config.model_path} "
                                 f"(missing {', '.join(missing)})")
@@ -54,9 +69,9 @@ class WhisperAsr:
         self.terms = terms
         if model is None:
             source = model_source(self.cfg)
-            from faster_whisper import WhisperModel
-            model = WhisperModel(source, device=self.cfg.device,
-                                 compute_type=self.cfg.compute_type)
+            from .one_pass import OnePassWhisper
+            model = OnePassWhisper(source, device=self.cfg.device,
+                                   compute_type=self.cfg.compute_type)
         self.model = model
 
     def pick_language(self, audio) -> str:
@@ -165,7 +180,7 @@ class WhisperAsr:
             source=segment.source,
             processing_metadata={
                 "confidence_kind": "exp_avg_logprob_proxy",
-                "decoding_strategy": "multilingual_short_windows" if auto_language else "forced_language",
+                "decoding_strategy": "multilingual" if auto_language else "forced_language",
                 "language_detection_window_s": self.cfg.language_detection_window_s if auto_language else None,
                 "no_speech_probabilities": no_speech_probabilities,
             },

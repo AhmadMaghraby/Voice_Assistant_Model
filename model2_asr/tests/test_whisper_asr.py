@@ -38,7 +38,7 @@ def test_joins_text_and_keeps_timing():
     assert fake.options["no_repeat_ngram_size"] == 3
     assert fake.options["hotwords"] == "clamp" and fake.options["language"] is None
     assert fake.options["multilingual"] is True
-    assert fake.options["chunk_length"] == 10
+    assert fake.options["chunk_length"] is None
     assert fake.options["word_timestamps"] is True
     assert t.language_probability == 0.9
     assert [(p["start_ms"], p["end_ms"]) for p in t.segments] == [(100, 1100), (1100, 2100)]
@@ -90,10 +90,33 @@ def test_load_terms(tmp_path):
 def test_model_path_points_to_a_converted_folder(tmp_path):
     from model2_asr.whisper_asr import model_source
     assert AsrConfig().model_path is None
-    assert model_source(AsrConfig()) == "large-v3-turbo"
+    assert model_source(AsrConfig(model="large-v3-turbo")) == "large-v3-turbo"
     for name in ("model.bin", "config.json", "tokenizer.json"):
         (tmp_path / name).touch()
     with pytest.raises(FileNotFoundError, match="missing preprocessor_config.json"):
         model_source(AsrConfig(model_path=str(tmp_path)))
     (tmp_path / "preprocessor_config.json").touch()
     assert model_source(AsrConfig(model_path=str(tmp_path))) == str(tmp_path)
+
+
+def test_default_model_falls_back_with_a_warning(tmp_path, monkeypatch):
+    from model2_asr import whisper_asr
+    monkeypatch.setitem(whisper_asr.LOCAL_MODELS, whisper_asr.EGYPTIAN_MODEL, tmp_path)
+    with pytest.warns(UserWarning, match="using large-v3-turbo instead"):
+        assert whisper_asr.model_source(AsrConfig()) == "large-v3-turbo"
+    for name in whisper_asr.MODEL_FILES:
+        (tmp_path / name).touch()
+    assert whisper_asr.model_source(AsrConfig()) == str(tmp_path)
+
+
+def test_language_detection_and_transcription_share_one_encoder_pass(monkeypatch):
+    from faster_whisper import WhisperModel
+    from model2_asr.one_pass import OnePassWhisper
+    passes = []
+    monkeypatch.setattr(WhisperModel, "encode", lambda self, features: passes.append(features) or len(passes))
+    monkeypatch.setattr(WhisperModel, "detect_language",
+                        lambda self, audio, features, **options: self.encode(features))
+    model = OnePassWhisper.__new__(OnePassWhisper)  # no weights
+    features = np.random.default_rng(0).random((4, 11))
+    assert model.detect_language(features=features) == model.encode(features[:, :-1]) == 1
+    assert model.encode(features[:, 1:]) == 2 and len(passes) == 2

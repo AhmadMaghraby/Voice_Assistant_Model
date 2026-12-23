@@ -59,7 +59,7 @@ audio (16kHz mono)
 الوقت بيتقرّب لمضاعفات 32ms.
 
 ## Model 2: ASR
-- `whisper-large-v3-turbo` بمكتبة `faster-whisper`، على CPU بـ int8 (مفيش كارت NVIDIA).
+- `whisper-large-v3-turbo` متدرب على مصري مخلوط بإنجليزي (`mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching`، رخصة MIT) بمكتبة `faster-whisper`، على CPU بـ int8 (مفيش كارت NVIDIA).
 - من غير تدريب في الأول. بعد القياس: قايمة المصطلحات (`model2_asr/terms.txt`)، وبعدين مقارنة بمودلز عربي جاهزة، ولو لسه ضعيف fine-tune بـ LoRA.
 - الدخل `SpeechSegment` والخرج `Transcript`.
 - المطلوب: العربي بحروف عربي والإنجليزي بحروف إنجليزي (يتأكد بالتجربة).
@@ -75,7 +75,7 @@ audio (16kHz mono)
 - مودل fine-tune مصري اتجرّب على 5 أوامر: العربي أحسن، المصطلحات بحروف عربي، والغلط غالبًا من غير `uncertain`. رخصته مش معروفة، ومش معتمد.
 - Fine-tuning: بدأنا تجميع الداتا بـ `finetuning/record.py` (صوت 16kHz + `metadata.csv`). التدريب هيبقى على Colab أو Kaggle، مش على الجهاز.
 - كود التدريب: `finetuning/train_lora.py` (LoRA على `openai/whisper-large-v3-turbo`)، والتقييم `evaluate_wer.py`، والتحويل لـ faster-whisper `export_ctranslate2.py`، وكلهم في `kaggle_train.ipynb`.
-- المودل المتدرب بيتوصل بـ `AsrConfig(model_path=...)`. الافتراضي ما اتغيرش.
+- المودل المتدرب بيتوصل بـ `AsrConfig(model_path=...)`. الرجوع لـ Whisper الأصلي: `AsrConfig(model="large-v3-turbo")`.
 - مفتوح: تسجيلات للتقييم وقايمة أدوات وخطوات العملية.
 
 ## Model 3: Intent
@@ -86,7 +86,8 @@ audio (16kHz mono)
 - مفيش ماتش: `other`، والمساعد يسكت.
 - كلمة قريبة جدًا (حرف واحد فرق) من علامة نفي أو اسم أداة، زي "nefer" أو "clamb": بيسأل وما ينفذش.
 - "Wrong action" = نية أو أداة أو نفي غلط، ومن غير ما يسأل. ده أهم رقم، ولازم يفضل 0.
-- التقييم: `python -m model3_intent.evaluate` بتلات مجموعات: development، وheld-out v1 (`finetuning/test_prompts.txt`)، وheld-out v2 (`heldout.txt`). القواعد اتعدلت بعد ما v1 وv2 اتشافوا، فالـ 100% مش دليل على كلام جديد. الامتحان الحقيقي هو نص Whisper من تسجيلات (`eval_transcripts.py`).
+- التقييم: `python -m model3_intent.evaluate` على: development، وheld-out v1 (`finetuning/test_prompts.txt`)، وheld-out v2 (`heldout.txt`)، وdevelopment v2، وheld-out v3 (`heldout_v3.txt`، مقفول واتفصل قبل تعديل القواعد)، و300 جملة مالهاش علاقة (`unrelated.txt`). القواعد اتعدلت بعد ما v1 وv2 اتشافوا، فالـ 100% مش دليل على كلام جديد. الامتحان الحقيقي هو نص Whisper من تسجيلات (`eval_transcripts.py`).
+- classifier صغير (حروف + logistic regression) اتجرّب يوم 2026-12-23 وما كسبش القواعد على held-out v3، فما اتضافش.
 - دوشة الـ ASR: `python -m model3_intent.robustness`.
 
 ## Module 4: Assistant
@@ -105,6 +106,7 @@ audio (16kHz mono)
 - الصوت بيدخل على حتت 32ms، وكل جملة بتخلص بتتعالج لوحدها (`PerceptionPipeline.process_stream`).
 - `EchoGuard`: المايك بيتقفل والمساعد بيتكلم ونص ثانية بعدها، عشان ما يسمعش نفسه.
 - لو جملة اتقطعت (المساعد اتكلم، أو صوت ضاع): بتترمي كلها وبيقول كده، لأن نص الأمر ممكن يبقى عكس معناه.
+- لعقل التيم: `python -m shared.intent_pipeline` بيشغل VAD -> ASR -> Intent بس، وبيطبع JSON واحد لكل جملة على stdout. ما بينفذش حاجة. `safe_to_act` = ينفع يتنفذ من غير سؤال.
 - القياس: `python benchmark_latency.py --wav FILE`.
 
 | المرحلة | الوقت (وسيط) | على إيه |
@@ -117,7 +119,8 @@ audio (16kHz mono)
 
 اتقاس يوم 2026-12-12 على Ryzen 7 PRO 2700U، بـ `large-v3-turbo` على CPU int8 وbeam 5 ولغة `auto`، وكلام إنجليزي بصوت كمبيوتر (5 جمل).
 - وقت الـ ASR شبه ثابت مهما الجملة قصيرة. عشان كده "6 أضعاف مدة الكلام" ما تنطبقش على الأوامر القصيرة.
-- لغة ثابتة (`--language en`) نزّلته لحوالي 34 ثانية. تقليل الـ beam ما فرقش. (قياس جملة واحدة)
+- يوم 2026-12-23: وضع `auto` بقى يقرا الصوت مرة واحدة بدل مرتين، فالـ ASR نزل لحوالي 36 ثانية للأمر.
+- تقليل الـ beam ما فرقش. (قياس جملة واحدة)
 - بالسرعة دي التشغيل المباشر مش عملي على الجهاز ده. محتاج كارت شاشة أو مودل أصغر.
 
 ## التقييم (VAD)

@@ -1,10 +1,16 @@
+import hashlib
+
 import pytest
 
 from model3_intent import classify_text, robustness
 from model3_intent.eval_transcripts import evaluate_transcripts, load_transcripts, main
-from model3_intent.evaluate import (HELD_OUT_FILE, SEALED_FILE, evaluate, is_wrong_action,
-                                    load_examples, prompt_texts, split_examples, unique_examples)
+from model3_intent.evaluate import (DEV_V2_FILE, HELD_OUT_FILE, SEALED_FILE, SEALED_V3_FILE,
+                                    UNRELATED_FILE, evaluate, false_actions, is_wrong_action,
+                                    load_examples, load_languages, load_params, load_sentences,
+                                    prompt_texts, split_examples, unique_examples)
 from model3_intent.normalize import normalize_text
+
+SEALED_V3_SHA256 = "714138ae5b2225c5494d976f0b46af685351e63a59eb1295407c07516a8ab4fe"
 
 
 def texts(examples):
@@ -123,3 +129,52 @@ def test_bad_transcript_files_are_refused(tmp_path):
         path.write_text(content, encoding="utf-8")
         with pytest.raises(ValueError):
             load_transcripts(path)
+
+
+# ---- development v2, held-out v3 and unrelated speech
+
+def test_new_sets_are_sealed_and_have_no_wrong_actions():
+    held, dev = load_examples(SEALED_V3_FILE), load_examples(DEV_V2_FILE)
+    assert not texts(held) & (texts(dev) | texts(load_examples()) | texts(load_examples(SEALED_FILE)))
+    # any edit of the sealed sentences changes this number: fix the rules instead
+    lines = SEALED_V3_FILE.read_text(encoding="utf-8").splitlines()
+    assert hashlib.sha256("\n".join(lines).encode()).hexdigest() == SEALED_V3_SHA256
+    for path in (DEV_V2_FILE, SEALED_V3_FILE):
+        assert load_languages(path) == ["egyptian", "msa", "english", "mixed"]
+        scores = evaluate(load_examples(path), load_params(path))
+        assert scores["wrong_actions"] == 0
+        assert scores["right"] / scores["total"] >= 0.95
+
+
+def test_unrelated_speech_causes_no_action():
+    sentences = load_sentences(UNRELATED_FILE)
+    assert len(sentences) == 300
+    assert false_actions(sentences) == []
+
+
+def test_expected_params_are_checked(tmp_path):
+    path = tmp_path / "set.txt"
+    path.write_text("@language english\nTurn off the suction | equipment_action | suction | no"
+                    " | power=on\n", encoding="utf-8")
+    assert evaluate(load_examples(path, "english"), load_params(path))["wrong_actions"] == 1
+    assert load_examples(path, "msa") == []
+
+
+@pytest.mark.parametrize("text", [
+    "عايز أشيل الـ clamp", "I need to cut the suture", "محتاج أحط الـ drain",  # do it, not bring it
+    "اقفل الـ clamp", "Turn off the clamp",  # not a device
+    "What will the temperature be tomorrow", "Repeat the last song", "سجل موعد بكرة"])
+def test_doubtful_sentences_ask(text):
+    assert classify_text(text).needs_confirmation
+
+
+@pytest.mark.parametrize("text", ["لا نحتاج إلى المشرط", "لا أريد المشرط", "لست بحاجة إلى المشرط",
+                                  "بلاش تجيب المشرط", "No more scalpels please"])
+def test_more_ways_to_say_no(text):
+    result = classify_text(text)
+    assert (result.intent, result.tool, result.negated) == ("request_tool", "scalpel", True)
+
+
+@pytest.mark.parametrize("text", ["Quiet please", "Tea please", "ممكن سؤال"])
+def test_short_patterns_need_a_known_tool(text):
+    assert classify_text(text).intent == "other"

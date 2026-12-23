@@ -1,0 +1,303 @@
+# كلام مالوش علاقة بالمساعد، لقياس التنفيذ الغلط. عينة عشوائية (seed 20261223) من test بتاع MASSIVE 1.0
+# (ar-SA و en-US)، من غير جمل التذكير لأنها أوامر حقيقية عندنا. ممنوع تعديلها.
+# المصدر: Amazon MASSIVE (FitzGerald et al., 2022), CC BY 4.0, https://github.com/alexa/massive
+اكتب email لمحمد
+أود منك تشغل التلفاز
+قطار ذهاب الثلاثاء تسعة الصبح
+أرسل email للسكرتيرة ليلى وخلها تكنسل كل مواعيد بكره
+أبغى أشوف كل المنبهات حقي
+ما هو نظام إلكتروني
+coffee machine
+مطعم شوربة دجاج غداء
+الطقس الحالي
+مطعم الشرق بوصل
+ما تاريخ ميلاد محمد هنيدي
+وش email نهى
+هل يمكنك ان تحكي لي قليلا عن نفسك
+البيت هنا
+غير لون اللمبة
+امسح عيد ميلاد من التقويم
+تكفى ارفع سطوع الشاشة على آخر شي
+تكفى أرسل لعنوان الإيميل الجديد اللي سجلته
+وش الفعاليات المفتوحة في مدينتي هذا الأسبوع
+قطار الجمعة
+احب هاذي الأغنية
+ابدالي التشغيل وشغلي الموسيقى
+اقترح عليا فيلم ينعرض في المنطقة حقي
+كيف حال المواصلات الحين
+أنا قطار
+هل تعرف رقم الهاتف الخاص بمها محمد
+سلام تقدر تخفف الإضاءة طال عمرك
+انسى المشكلة
+سجل موعد للجمعة
+أبي أعرف أكثر عن المعرض في نهاية هذا الأسبوع
+سكر غرفة النوم الأساسية
+coffee machine coffee maker
+شغل الاغاني المفضلة
+أبغى أعرف اذا عندي أي email جديد
+شغل لي لعبة رحلة المليونير
+حط علامة بقائمتي اني مشغوله بكرة من الساعة أربعة للساعة ستة باليل
+افتحي ملف فيروز
+olly حط الألوان الغامقة بدل الألوان الفاتحة في البيت
+وصلني ايميل ولا
+هل فيه مهرجان أكل في المنطقة
+فتح تويتر إرسال رسالة
+شغل أكثر مدونة أتفرج عليها
+كنسل منبه سبعة الصبح
+خلني على اطلاع على اسعار البيتكوين
+جهز القائمة
+حط المنبه حقي على اثنعش الظهر
+ما هي أنواع النظارات الشمسية التي تعتبر طيارين
+هل عندي اجتماعات بعد الظهر
+ارسل ايميل الى المدير حقي
+وصفة الجريش في cookingforu
+دواء التاسعة صباحا
+حطلي dislike على العثيم
+هي سيكون عواصف اليوم
+اجعل أضواء غرفة النوم حمراء و الأضواء في القاعة لون اعتيادي من فضلك
+بيتزا نقانق من مايسترو
+طفي لمبات الحمام
+يرجى تلخيص أحدث إصدار من جورج ر. ص. مارتن الجليد والنار كتاب
+اعرضلي جدول مواعيدي اليوم
+متى نستطيع أن نأكل
+شارع التحلية
+ايش القصة سارة
+ما هي القصص الإخبارية على الجزيرة موقع الكتروني
+كم يساوي واحد درهم مقابل ريال
+متى يصدر الألبوم التالي حق راشد الماجد
+أعرض لي بعض الأحداث الحالية
+شيك اذا فيه email جديد
+ظيف هذا للقائمة
+stop audiobook now
+رح للـ podcast اللي بعدها
+كام سعر صرف عملة الصين
+سأطلب معطف مطري إذا كان الجو مرة عاصق عشية
+رومانسي موسيقى ناش و. م. اثنان وتسعون فاصلة سبعة
+radio
+شلون أسوي بيتزا
+بارادايس بوصل شي
+ايش تعتقد حول المستقبل
+هل ستكون ليلة لزجة
+أولي أين استقر الأمريكيون الأوائل
+ايش الفعاليات اللي بتصير قريب
+هل جتني إيميلات من محمد والا لسى
+يله نكنس الغبار
+أحذف عنصر
+وش المواعيد الثلاثة الجاية حقي
+ما هي الزيادة في قيمة الأسهم خلال الأسبوع الماضي من ديزني
+شغل اغاني من قائمة أغاني رومانسية
+أرسل email ورد فيه
+قهوة
+ساعدني أبدأ قائمة المطبخ
+الأغنية اللي في الخلفية ظريفة
+يوصل بيتزاراتي
+امسح قائمة النشاطات لليوم
+شغل قائمة الاغاني حقتي و ابدأ من الاخير
+شغل wemo
+شنو الايميلات الجديدة حقي
+ما هي توقعات الطقس هذا الاسبوع
+متى بدأ george clooney التمثيل
+الإضاءة بالنسبة
+قول لي وش المحلات القريبة
+ارفع الصوت على السماعات حقي
+هل قمت بضبط المنبه من أجل تناول حبوب الدواء وقت الظهر
+لو سمحت اختار الأغنية الأولى من مكتبة itunes
+اليوم
+لو سمحت ارسل email إلى العم عبدالله وقول له ايه اقدر اسويه
+شنو ايميل عفراء
+عطني آخر المستجدات عن الانتخابات في ساعة واحدة
+ايش حصل من آخر شهرين
+أحب هاذي الأغنية
+احذف قائمة المهام حقي لو سمحت
+قطار جدة منطقة مكة المكرمة ثمنية الصبح اليوم
+افتح لعبة الورقة لي ولك
+ظلال الصمت
+ما هو ستة مقسومًا على اثنين
+اوجدلي معلومات عن السيارات
+قل لي الوقت الحالي في جيزان
+ما أخبار الريال السعودي الآن
+ارفع قوة الإضاءة
+بإيش أقدر أبدل الزبدة
+الدرجة الأولى قطار ينبع
+خلها حمرا هنا
+اطلب اوبر مقهى إكليل الجبل
+طفي المقبس طال عمرك
+شغل قايمة التشغيل اللبنانية
+ما هو فرسخ
+أرغب في إرسال تغرية إلى خطوط طيران الإمارات أنا غاضب لأنني فقدت حقائبي
+سوي قائمة بقالة
+الصفحة الأولى من مقالات الإخبارية من فضلك
+أسعار صرف العملات
+رسالة جديدة الى newmail at gmail dot com
+أخبرني بما يحدث على إنستغرام
+من فضلك شوف وش كتبت حق هذا السؤال
+رجاءاً حط عنوان الايميل الجديد حقي في جهة الاتصال
+هذا البرنامج مجدول
+يا سيري ما هو الوقت
+أليكسا لدي دولارات لهذا الشهر كم يمكنني أن أنفق كل يوم هذا الشهر
+حول الساعة الحين من توقيت جرينتش لتوقيت مكة المكرمة
+يرجى إضافة شكوى حول الخدمة و غرد إلى حديقة زيتون
+كيفك اولي
+طف اللمبات
+خبرني عن سلمان بن عبد العزيز آل سعود
+ابدأ قائمة تسوق جديدة
+تسجيل
+نعم أو لا ستكون درجة الحرارة الغد حار
+فيك تضبط لي آلة القهوة حقي لتحضير القهوة في السابعة صباحا
+بحث عن معلومات على النت
+that song again for the summer
+أغنية هذي
+ما هو الوقت في مدينة الرياض
+تأكد انه مافيه أي مناسبات في التقويم حقي
+طفي لمبات الغرفة
+حدث البريد الوارد حقي وعلمني عن الايميلات الجديدة
+play for me music by the beatles
+what are the upcoming concerts in dallas
+will it rain now
+user friendly
+play me john's podcast
+play me this mornings show from one hundred and one point nine
+is today saint patricks day
+i want to hear the last news from c. n. n.
+play game with me
+do i have any new emails in my inbox today
+reply to email
+send a giggle my way
+play any pop f. m. channel
+olly how long should i boil the egg
+for how many years was abraham lincoln president of united states
+how would you describe a happy birthday
+give me more light
+tweet my current location
+search my calendar for my next event and notify me before it occurs
+set a new alarm for that time
+please alert me to the time
+give me the latest political headlines across the world
+find me info on cars
+play one more time
+should i wear sandals or shoes with socks
+remove birthday from calendar
+check my social networks
+what's the capital of kazakhstan
+send me an alert and hour before my next appointment
+get me new email
+start podcasts on n. f. l.
+could you please play this program for me
+what is the time in beijing
+where seth lives
+how is the weather where i am
+ok google delete eric's b. day from the calendar
+please pull up the wikipedia article on glass blowing
+turn off the sounds
+do you recommend an umbrellas
+turn down the lights to medium
+display the local time of london at this moment
+remove the appointment with george adams from my calendar
+show me the contents of the list
+any special events on my list
+i want a lower light
+i want you to play the podcast
+search to find current local time and time zone
+what song is on the radio
+elections in up
+shall i change my car tires to snow tires soon
+c. n. n. headlines
+clean my house
+can you tell me how many stomachs a cow has
+today the following happened to me i had a meeting with george
+set environmental news notification
+begin vacuuming
+list me the stock of apple right now
+how long should i boil an egg
+please show today meeting with clients
+tell me about jaipur
+what day does my birthday fall on this year june twenty seventh
+is this the least or most important moment in history ever
+open contacts and call john smith
+what new emails do i have
+i want to play the song again
+play some good song from my play list
+can you turn on the radio
+how far away is the sun
+yes i like to save opinion on song playing and which player support that song
+what would you recommend for me to read
+can you delete the next event
+what is the current temperature outside
+weather in paris
+begin a new list
+run coffee maker
+open songs from major lazer
+can you let delta know i'm never using them again
+delete calendar item
+i want you to play bohemian raphsody for me
+what did i put down already on the walmart list
+olly cancel all soccer practice alarms
+add to list
+show all emails sent to me from my boss
+how is the weather likely to be this week
+hey what time is it in london now
+play me a game of tic tac toe
+lower volume by fifty percent
+don't let me forget to buy a gift for my sister
+will i need sunscreen this afternoon
+remove my next scheduled appointment please
+i hate this song
+i want to thank everyone for the birthday wishes
+next song
+what is the trending now
+what is the date for next tuesday
+don't speak for an hour
+hey reply a mail which i received
+will it rain this week
+tweet something for me
+will there any events downtown this weekend
+what's sensational in time of india
+please power down
+are there any upcoming concerts by
+and the darkness has fallen
+book a ticket to ny by train
+sticking to diet
+convert eight am manila time to new york time
+i need to get up at ten tomorrow
+recite the schedules of the list
+light color for study room
+when is the next time it will rain
+please see what you wrote for this question
+start coffee at six am
+how many square miles is the average country on earth
+send john smith and email
+play random music
+i would like to reply to sarah's email
+add this to the list
+is there any events planned for the next three months
+check celebrity where abouts
+when does panama city mall open
+please rate current song as five stars
+play my midnight love playlist
+play the next show on podcast
+find songs from my big band playlist
+what was elvis presley's birthday
+what's was the upcoming event
+is it twentieth march today
+tune in to eight hundred and ninety seven f. m.
+add a wrist watch to the shopping list
+i want to order a pizza from michael's pizza
+plant based news
+alarm ten am
+start radio play
+two thumbs down at companyname
+raise the volume of the current music
+play a live version of elton john
+disable smart socket
+set wake up thursday seven am
+please put all the lights
+info on lisa ann please
+brighten of lights in living room
+play techno music
+what's my schedule like today
+what are the b. b. c. poll predictions for the upcoming us elections
+set an alarm for six thirty am
+look for shopping mall in sacramento for women's clothes
+in my calendar delete all of my golf events for the current month
+is the thanks giving event on fourteenth of this month true
+what kind of music do you think i like

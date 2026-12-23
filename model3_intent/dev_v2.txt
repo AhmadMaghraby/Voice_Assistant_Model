@@ -1,0 +1,135 @@
+# جمل تطوير متنوعة: مصري وفصحى وإنجليزي ومخلوط. القواعد بتتظبط على دي.
+# النص | النية | الأداة | منفي (yes/no) | باراميترز متوقعة (اختياري)
+
+@language egyptian
+عايزة المبعد من فضلك | request_tool | retractor | no
+محتاجين شاش بسرعة | request_tool | gauze | no
+ناولني شاش كمان | request_tool | gauze | no
+ماتجيبليش الملقط دلوقتي | request_tool | forceps | yes
+بلاش تجيب المشبك | request_tool | clamp | yes
+مش محتاجين خيط تاني | request_tool | suture | yes
+حد شاف الملقط | ask_tool_location | forceps | no
+فين الشاش | ask_tool_location | gauze | no
+طفي جهاز الشفط شوية | equipment_action | suction | no | power=off
+متشغليش الشفط لسه | equipment_action | suction | yes
+ماتقفلش الشفط | equipment_action | suction | yes
+المفروض نعمل إيه دلوقتي | ask_step | - | no
+سجلي إننا بدأنا القفل | report_step | - | no
+سجل إن العملية بدأت | report_step | - | no
+هو أنا ناسي حاجة | ask_missing | - | no
+فيه حاجة نسيناها | ask_missing | - | no
+عد الشاش | count_items | gauze | no
+معانا كام مشبك | count_items | clamp | no
+سكت الصوت ده | dismiss_alert | - | no
+اقفل الإنذار ده | dismiss_alert | - | no
+مسمعتش عيد تاني | repeat_last | - | no
+فكريني بالمضاد الحيوي بعد ساعة | set_reminder | - | no
+فكرني أعد الشاش قبل القفل | set_reminder | gauze | no
+النبض عامل إيه | ask_vital | - | no | vital=heart_rate
+نسبة الأكسجين كام | ask_vital | - | no | vital=oxygen
+اقفل الجلسة | end_session | - | no
+أيوه صح | confirm | - | no
+لا بلاش | cancel | - | no
+المريض صاحي ولا لأ | other | - | no
+ماتشدش الخيط قوي | other | - | yes
+الملقط ده مش نضيف | other | - | yes
+امسك المبعد كويس | other | - | no
+
+@language msa
+أعطني المشرط من فضلك | request_tool | scalpel | no
+هل يمكنك إعطائي الخيط | request_tool | suture | no
+لا نحتاج إلى الشاش | request_tool | gauze | yes
+أحضر لي المبعد | request_tool | retractor | no
+لا تعطني الملقط | request_tool | forceps | yes
+أين وضعتم الشاش | ask_tool_location | gauze | no
+أين يوجد المبعد | ask_tool_location | retractor | no
+قم بتشغيل الشفط | equipment_action | suction | no | power=on
+لا توقف الشفط | equipment_action | suction | yes
+أطفئ جهاز الشفط | equipment_action | suction | no | power=off
+ما الخطوة القادمة | ask_step | - | no
+ماذا نفعل بعد ذلك | ask_step | - | no
+دون نهاية الخطوة الثانية | report_step | - | no
+سجل وقت الإغلاق | report_step | - | no
+هل نسينا شيئا | ask_missing | - | no
+كم عدد المشابك | count_items | clamp | no
+كم ملقطا لدينا | count_items | forceps | no
+لا توقف الإنذار | dismiss_alert | - | yes
+ماذا قلت | repeat_last | - | no
+لا تذكرني بذلك | set_reminder | - | yes
+ذكرني بإعطاء المضاد الحيوي | set_reminder | - | no
+ما نسبة الأكسجين في الدم | ask_vital | - | no | vital=oxygen
+كم ضغط دم المريض | ask_vital | - | no | vital=blood_pressure
+انتهت العملية | end_session | - | no
+نعم هذا صحيح | confirm | - | no
+ألغ ذلك | cancel | - | no
+ثبت المبعد جيدا | other | - | no
+لا تلمس الجرح | other | - | yes
+أزل المشبك | other | - | no
+هل الشفط يعمل | unclear | suction | no
+
+@language english
+Could you give me the retractor | request_tool | retractor | no
+We don't need more gauze | request_tool | gauze | yes
+Get me more sutures please | request_tool | suture | no
+No more sutures please | request_tool | suture | yes
+I'll take the clamp now | request_tool | clamp | no
+Bring the drain | request_tool | drain | no
+Where did the forceps go | ask_tool_location | forceps | no
+Where's the scalpel | ask_tool_location | scalpel | no
+Please don't turn the suction off | equipment_action | suction | yes
+Shut off the suction | equipment_action | suction | no | power=off
+Start the suction | equipment_action | suction | no | power=on
+What comes next | ask_step | - | no
+What's the next step in the procedure | ask_step | - | no
+Don't log that step | report_step | - | yes
+Note that the first step is done | report_step | - | no
+What have we not done yet | ask_missing | - | no
+Is there anything left to do | ask_missing | - | no
+What's the gauze count | count_items | gauze | no
+Quiet the alarm please | dismiss_alert | - | no
+Dismiss the warning | dismiss_alert | - | no
+Say it one more time | repeat_last | - | no
+Repeat please | repeat_last | - | no
+Remind us about the antibiotics in ten minutes | set_reminder | - | no
+How is the oxygen | ask_vital | - | no | vital=oxygen
+Tell me the heart rate | ask_vital | - | no | vital=heart_rate
+The surgery is not over | end_session | - | yes
+Finish the session | end_session | - | no
+Yes that's right | confirm | - | no
+Cancel that | cancel | - | no
+Don't pull on the drain | other | - | yes
+Hold the retractor steady | other | - | no
+The scalpel is dull | unclear | scalpel | no
+
+@language mixed
+الـ suture لو سمحت | request_tool | suture | no
+متجيبليش الـ forceps | request_tool | forceps | yes
+عايزين drain هنا | request_tool | drain | no
+ممكن الـ clamp التاني | request_tool | clamp | no
+جيبلي الـ retractor الكبير | request_tool | retractor | no
+فين الـ clamps يا جماعة | ask_tool_location | clamp | no
+حد شاف الـ gauze | ask_tool_location | gauze | no
+اقفل الـ suction لو سمحت | equipment_action | suction | no | power=off
+ماتقفلش الـ suction | equipment_action | suction | yes
+خلي الـ suction شغال | equipment_action | suction | no | power=on
+الـ step اللي بعدها إيه | ask_step | - | no
+الـ first step خلصت سجلها | report_step | - | no
+سجل إن الـ closure ابتدت | report_step | - | no
+فيه steps فاضلة | ask_missing | - | no
+الـ gauze count كام | count_items | gauze | no
+عدي الـ clamps | count_items | clamp | no
+اقفل الـ alarm | dismiss_alert | - | no
+وقف الـ alert ده | dismiss_alert | - | no
+عيد الـ last step | repeat_last | - | no
+متفكرنيش بالـ checklist | set_reminder | - | yes
+قولي الـ blood pressure | ask_vital | - | no | vital=blood_pressure
+الـ heart rate كام دلوقتي | ask_vital | - | no | vital=heart_rate
+اعمل close للـ checklist | close_checklist | - | no
+قفلنا الـ checklist خلاص | close_checklist | - | no
+خلصنا الـ operation | end_session | - | no
+تمام yes | confirm | - | no
+لا stop | cancel | - | no
+الـ light محتاج يتظبط | other | - | no
+امسك الـ retractor كده | other | - | no
+متشيلش الـ gauze دلوقتي | other | - | yes
+الـ clamp ده مكسور | unclear | clamp | no
