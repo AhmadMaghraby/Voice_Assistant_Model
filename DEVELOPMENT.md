@@ -60,6 +60,6 @@ python benchmark_latency.py --wav recording.wav
 
 It never downloads anything: a stage whose model or voice is missing is printed as not measured.
 
-Measured on 2026-12-12 on a Ryzen 7 PRO 2700U (`large-v3-turbo`, CPU int8, beam 5, language `auto`, synthetic English speech): about 67 s of ASR per 1-2 s command, 1.4 ms for intent and 0.01 ms for the assistant. Since 2026-12-23 `auto` encodes the audio once instead of twice, which takes about 36 s per command. Live use needs a GPU or a smaller model.
+Measured on 2026-12-12 on a Ryzen 7 PRO 2700U (`large-v3-turbo`, CPU int8, beam 5, language `auto`, synthetic English speech): about 67 s of ASR per 1-2 s command, 1.4 ms for intent and 0.01 ms for the assistant. Since 2026-12-23 `auto` encodes the audio once instead of twice, which takes about 37 s per command. Live use needs a GPU or a smaller model.
 
 The current mixed-language decoding experiment and its tradeoffs are documented in `ASR_STRATEGY.md`.

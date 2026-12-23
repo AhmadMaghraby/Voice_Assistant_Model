@@ -1,4 +1,5 @@
 """Wrapper logic with a fake model, so no weights are downloaded."""
+import logging
 from types import SimpleNamespace
 
 import numpy as np
@@ -36,8 +37,8 @@ def test_joins_text_and_keeps_timing():
     assert (t.segment_id, t.start_ms, t.end_ms) == (7, 100, 2100)
     assert t.confidence == 0.905 and not t.uncertain
     assert fake.options["no_repeat_ngram_size"] == 3
-    assert fake.options["hotwords"] == "clamp" and fake.options["language"] is None
-    assert fake.options["multilingual"] is True
+    assert fake.options["hotwords"] == "clamp" and fake.options["language"] == "ar"
+    assert fake.options["multilingual"] is False
     assert fake.options["chunk_length"] is None
     assert fake.options["word_timestamps"] is True
     assert t.language_probability == 0.9
@@ -75,10 +76,21 @@ def test_high_no_speech_probability_is_reported():
 def test_only_arabic_or_english_is_chosen():
     other = FakeModel(part("x", -0.1), languages=[("fr", 0.6), ("en", 0.3), ("ar", 0.1)])
     assert WhisperAsr(model=other).transcribe(SEGMENT).language == "en"
-    assert other.options["language"] is None and other.options["multilingual"] is True
+    assert other.options["language"] == "en" and other.options["multilingual"] is False
     arabic = FakeModel(part("x", -0.1), languages=[("fa", 0.7), ("ar", 0.2), ("en", 0.1)])
     assert WhisperAsr(model=arabic).transcribe(SEGMENT).language == "ar"
-    assert arabic.options["language"] is None and arabic.options["multilingual"] is True
+    assert arabic.options["language"] == "ar" and arabic.options["multilingual"] is False
+
+
+@pytest.mark.parametrize("languages", [
+    [(code, 0.9), ("en", 0.02), ("ar", 0.01)] for code in ("he", "kk", "de", "is", "fa", "ur")
+] + [[("he", 1.0)], []])
+def test_a_third_language_never_reaches_transcribe(languages):
+    fake = FakeModel(part("x", -0.1))
+    fake.detect_language = lambda audio: ("he", 1.0, languages)
+    transcript = WhisperAsr(model=fake).transcribe(SEGMENT)
+    assert fake.options["language"] in ("ar", "en") and fake.options["multilingual"] is False
+    assert transcript.language == fake.options["language"]
 
 
 def test_load_terms(tmp_path):
@@ -109,14 +121,37 @@ def test_default_model_falls_back_with_a_warning(tmp_path, monkeypatch):
     assert whisper_asr.model_source(AsrConfig()) == str(tmp_path)
 
 
-def test_language_detection_and_transcription_share_one_encoder_pass(monkeypatch):
+class StopDecoding(Exception):
+    pass
+
+
+@pytest.mark.parametrize("seconds", [2, 12, 29.99, 35])
+def test_language_detection_and_transcription_share_one_encoder_pass(monkeypatch, seconds):
+    """The real faster-whisper code around a fake network, up to the first decode."""
     from faster_whisper import WhisperModel
+    from faster_whisper.feature_extractor import FeatureExtractor
     from model2_asr.one_pass import OnePassWhisper
     passes = []
-    monkeypatch.setattr(WhisperModel, "encode", lambda self, features: passes.append(features) or len(passes))
-    monkeypatch.setattr(WhisperModel, "detect_language",
-                        lambda self, audio, features, **options: self.encode(features))
+
+    def decode(self, encoder_output, *args):
+        assert encoder_output == 1
+        raise StopDecoding
+
+    monkeypatch.setattr(WhisperModel, "encode", lambda self, features: passes.append(1) or len(passes))
+    monkeypatch.setattr(WhisperModel, "generate_with_fallback", decode)
+    monkeypatch.setattr(WhisperModel, "get_prompt", lambda *args, **options: [])
+    monkeypatch.setattr("faster_whisper.transcribe.Tokenizer", lambda *args, **options: SimpleNamespace(
+        sot_sequence=[], encode=lambda text: [], non_speech_tokens=(), transcribe=0, translate=0, sot=0,
+        sot_prev=0, sot_lm=0, no_speech=0))
     model = OnePassWhisper.__new__(OnePassWhisper)  # no weights
-    features = np.random.default_rng(0).random((4, 11))
-    assert model.detect_language(features=features) == model.encode(features[:, :-1]) == 1
-    assert model.encode(features[:, 1:]) == 2 and len(passes) == 2
+    model.logger = logging.getLogger("test")
+    model.feature_extractor = FeatureExtractor()
+    model.input_stride, model.time_precision, model.max_length = 2, 0.02, 448
+    model.num_samples_per_token, model.frames_per_second, model.tokens_per_second = 320, 100, 50
+    model.hf_tokenizer = None
+    model.model = SimpleNamespace(is_multilingual=True,
+                                  detect_language=lambda output: [[("<|he|>", 0.8), ("<|en|>", 0.1)]])
+    audio = np.random.default_rng(0).normal(0, 0.1, int(seconds * 16000)).astype(np.float32)
+    with pytest.raises(StopDecoding):
+        WhisperAsr(model=model).transcribe(SpeechSegment(1, 0, int(seconds * 1000), audio))
+    assert len(passes) == 1

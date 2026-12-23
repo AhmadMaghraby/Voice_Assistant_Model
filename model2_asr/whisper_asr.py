@@ -27,7 +27,7 @@ class AsrConfig:
     min_confidence: float = 0.6  # below this the transcript is marked uncertain
     repetition_penalty: float = 1.1
     no_repeat_ngram_size: int = 3  # counted in tokens, not words
-    language_detection_window_s: Optional[int] = None  # auto mode: split into windows this long (None: 30 s)
+    language_detection_window_s: Optional[int] = None  # auto mode: decode in windows this long (None: 30 s)
     max_no_speech_probability: float = 0.6
 
 
@@ -74,13 +74,10 @@ class WhisperAsr:
                                    compute_type=self.cfg.compute_type)
         self.model = model
 
-    def pick_language(self, audio) -> str:
-        """Only Arabic and English are allowed. Ties and missing scores mean Arabic."""
+    def pick_language(self, audio):
+        """(language, probability). Only Arabic and English are allowed; ties and missing scores mean Arabic."""
         if self.cfg.language != "auto":
-            return self.cfg.language
-        return self._detected_language(audio)[0]
-
-    def _detected_language(self, audio):
+            return self.cfg.language, None
         detected = self.model.detect_language(audio)
         probs = dict(detected[2])
         language = "en" if probs.get("en", 0.0) > probs.get("ar", 0.0) else "ar"
@@ -92,9 +89,10 @@ class WhisperAsr:
         if not 0 <= self.cfg.max_no_speech_probability <= 1:
             raise ValueError("max_no_speech_probability must be between 0 and 1")
         auto_language = self.cfg.language == "auto"
-        parts, info = self.model.transcribe(
+        language, language_probability = self.pick_language(segment.audio)
+        parts, _ = self.model.transcribe(
             segment.audio,
-            language=None if auto_language else self.cfg.language,
+            language=language,
             task="transcribe",
             beam_size=self.cfg.beam_size,
             hotwords=self.terms or None,
@@ -102,18 +100,11 @@ class WhisperAsr:
             no_repeat_ngram_size=self.cfg.no_repeat_ngram_size,
             condition_on_previous_text=False,
             vad_filter=False,  # Model 1 already did this
-            multilingual=auto_language,
+            multilingual=False,  # True lets Whisper switch to any language
             chunk_length=self.cfg.language_detection_window_s if auto_language else None,
             word_timestamps=True,
         )
         parts = list(parts)
-        if auto_language and info is not None and getattr(info, "language", None):
-            language = info.language
-            language_probability = getattr(info, "language_probability", None)
-        elif auto_language:
-            language, language_probability = self._detected_language(segment.audio)
-        else:
-            language, language_probability = self.cfg.language, None
         raw_text = " ".join(p.text.strip() for p in parts).strip()
         text = apply_aliases(raw_text, self.aliases)
         confidence = 0.0
@@ -180,7 +171,7 @@ class WhisperAsr:
             source=segment.source,
             processing_metadata={
                 "confidence_kind": "exp_avg_logprob_proxy",
-                "decoding_strategy": "multilingual" if auto_language else "forced_language",
+                "decoding_strategy": "detected_ar_or_en" if auto_language else "forced_language",
                 "language_detection_window_s": self.cfg.language_detection_window_s if auto_language else None,
                 "no_speech_probabilities": no_speech_probabilities,
             },

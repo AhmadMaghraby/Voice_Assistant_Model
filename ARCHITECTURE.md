@@ -59,7 +59,7 @@ audio (16kHz mono)
 الوقت بيتقرّب لمضاعفات 32ms.
 
 ## Model 2: ASR
-- `whisper-large-v3-turbo` متدرب على مصري مخلوط بإنجليزي (`mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching`، رخصة MIT) بمكتبة `faster-whisper`، على CPU بـ int8 (مفيش كارت NVIDIA).
+- `egyptian-turbo`: Whisper large-v3-turbo متدرب على مصري مخلوط بإنجليزي (`mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching`، رخصة MIT) بمكتبة `faster-whisper`، على CPU بـ int8 (مفيش كارت NVIDIA).
 - من غير تدريب في الأول. بعد القياس: قايمة المصطلحات (`model2_asr/terms.txt`)، وبعدين مقارنة بمودلز عربي جاهزة، ولو لسه ضعيف fine-tune بـ LoRA.
 - الدخل `SpeechSegment` والخرج `Transcript`.
 - المطلوب: العربي بحروف عربي والإنجليزي بحروف إنجليزي (يتأكد بالتجربة).
@@ -68,14 +68,14 @@ audio (16kHz mono)
 - منع التكرار: `repetition_penalty=1.1` و`no_repeat_ngram_size=3`.
 - `terms.txt` مقفول افتراضيًا لحد ما يتختبر على كلام عمليات.
 - أول قياس على CPU (beam 5): حوالي 6 أضعاف مدة الكلام. السرعة لسه مشكلة مفتوحة.
-- اللغة: `auto` يختار `ar` أو `en` لكل جملة (`Transcript.language`). المصري والفصحى الاتنين `ar`. على 5 أوامر مخلوطة، `auto` اعتبر 3 منها إنجليزي غلط.
+- اللغة: `auto` يختار `ar` أو `en` لكل جملة (`Transcript.language`)، وعمره ما بيختار لغة تالتة. المصري والفصحى الاتنين `ar`. على 5 أوامر مخلوطة، `auto` اعتبر 3 منها إنجليزي غلط.
 - أي مودل بديل يتقيّم على الأنواع التلاتة (مخلوط، فصحى، إنجليزي).
 - Model 3 لازم يفهم النية بالتلات طرق.
 - بعد Whisper: قاموس مصطلحات (`model2_asr/aliases.txt`) بتطابق بالظبط من غير تخمين، لأن أداة غلط أخطر من كلمة ما اتعرفتش. النص الأصلي في `Transcript.raw_text`.
 - مودل fine-tune مصري اتجرّب على 5 أوامر: العربي أحسن، المصطلحات بحروف عربي، والغلط غالبًا من غير `uncertain`. رخصته مش معروفة، ومش معتمد.
 - Fine-tuning: بدأنا تجميع الداتا بـ `finetuning/record.py` (صوت 16kHz + `metadata.csv`). التدريب هيبقى على Colab أو Kaggle، مش على الجهاز.
 - كود التدريب: `finetuning/train_lora.py` (LoRA على `openai/whisper-large-v3-turbo`)، والتقييم `evaluate_wer.py`، والتحويل لـ faster-whisper `export_ctranslate2.py`، وكلهم في `kaggle_train.ipynb`.
-- المودل المتدرب بيتوصل بـ `AsrConfig(model_path=...)`. الرجوع لـ Whisper الأصلي: `AsrConfig(model="large-v3-turbo")`.
+- المودل المتدرب بيتوصل بـ `AsrConfig(model_path=...)`. الرجوع لـ Whisper الأصلي: `AsrConfig(model="large-v3-turbo")` (شوف `model2_asr/README.md`).
 - مفتوح: تسجيلات للتقييم وقايمة أدوات وخطوات العملية.
 
 ## Model 3: Intent
@@ -119,7 +119,7 @@ audio (16kHz mono)
 
 اتقاس يوم 2026-12-12 على Ryzen 7 PRO 2700U، بـ `large-v3-turbo` على CPU int8 وbeam 5 ولغة `auto`، وكلام إنجليزي بصوت كمبيوتر (5 جمل).
 - وقت الـ ASR شبه ثابت مهما الجملة قصيرة. عشان كده "6 أضعاف مدة الكلام" ما تنطبقش على الأوامر القصيرة.
-- يوم 2026-12-23: وضع `auto` بقى يقرا الصوت مرة واحدة بدل مرتين، فالـ ASR نزل لحوالي 36 ثانية للأمر.
+- يوم 2026-12-23: وضع `auto` بقى يقرا الصوت مرة واحدة بدل مرتين، فالـ ASR نزل لحوالي 37 ثانية للأمر.
 - تقليل الـ beam ما فرقش. (قياس جملة واحدة)
 - بالسرعة دي التشغيل المباشر مش عملي على الجهاز ده. محتاج كارت شاشة أو مودل أصغر.
 

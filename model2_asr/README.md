@@ -34,7 +34,13 @@ python -m model2_asr.test_asr "C:\real\file.ogg" --limit 3
 
 ## المودل الافتراضي
 
-`egyptian-turbo`: المودل `mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching` (رخصة MIT) بعد تحويله لـ int8، في `outputs/models/egyptian-turbo-int8` (حوالي 820 ميجا). اتختار يوم 2026-12-23 بعد مقارنة على عينات صغيرة.
+الافتراضي المودل المصري `egyptian-turbo`، من 2026-12-23. على كلام مصري مخلوط بإنجليزي من داتا عامة هو أحسن بكتير من `large-v3-turbo` (WER 27% مقابل 53%). على تسجيلاتنا عرف 4/14 من أسماء الأدوات مقابل 5/14، والفرق كلمة واحدة على عينة صغيرة.
+
+**الرجوع لـ Whisper الأصلي:** `--model large-v3-turbo`، أو `AsrConfig(model="large-v3-turbo")`. ولو عايزه افتراضي على طول، خلّي `AsrConfig.model = BASE_MODEL` في `whisper_asr.py`.
+
+**اللغة:** `auto` بيختار بين عربي وإنجليزي بس، مرة واحدة لكل جملة. Whisper ما يقدرش يختار لغة تالتة.
+
+`egyptian-turbo` هو `mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching` (رخصة MIT) بعد تحويله لـ int8، في `outputs/models/egyptian-turbo-int8` (حوالي 820 ميجا).
 
 الفولدر ده مش بيترفع على GitHub. على جهاز تاني، انسخه لنفس المكان، أو اعمله من جديد بالخطوات دي. التحويل محتاج `transformers`، فاعمله في venv لوحده:
 
@@ -48,9 +54,7 @@ ct2-transformers-converter --model mohammedaly22/whisper-large-v3-turbo-egyptian
 
 وبعدين انسخ `preprocessor_config.json` من `openai/whisper-large-v3-turbo` جوه الفولدر.
 
-**الرجوع للمودل القديم:** `AsrConfig(model="large-v3-turbo")`، أو `--model large-v3-turbo` في سطر الأوامر. ولو عايزه افتراضي على طول، خلّي `AsrConfig.model = BASE_MODEL` في `whisper_asr.py`.
-
-**السرعة:** Whisper بيكمّل أي جملة لـ 30 ثانية، وده بياخد حوالي 35 ثانية على الجهاز ده. وضع `auto` كان بيعمل ده مرتين، و`one_pass.py` خلّاه مرة واحدة (72 -> 36 ثانية للأمر). تقصير الـ 30 ثانية أسرع، بس بيبوّظ الأوامر القصيرة، فما استخدمناهوش.
+**السرعة:** Whisper بيكمّل أي جملة لـ 30 ثانية، وده بياخد حوالي 35 ثانية على الجهاز ده. وضع `auto` كان بيعمل ده مرتين، و`one_pass.py` خلّاه مرة واحدة (حوالي 72 -> 37 ثانية للأمر). تقصير الـ 30 ثانية أسرع، بس بيبوّظ الأوامر القصيرة، فما استخدمناهوش.
 
 ## المودل بعد الـ fine-tuning
 
