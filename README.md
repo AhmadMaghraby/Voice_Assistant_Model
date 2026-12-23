@@ -1,93 +1,230 @@
-# Voice Assistant (Surgery)
+# Surgery Voice Assistant
 
-التصميم في [ARCHITECTURE.md](ARCHITECTURE.md).
+An offline voice pipeline for the operating room. It listens to the doctor, turns speech into text, and returns a structured **intent** as JSON. It understands Egyptian Arabic, Modern Standard Arabic, English and Arabic-English code-switching.
 
-| فولدر | محتواه |
-|---|---|
-| `model1_vad/` | Model 1: Silero VAD ([طريقة التشغيل](model1_vad/README.md)) |
-| `model2_asr/` | Model 2: Whisper ([طريقة التشغيل](model2_asr/README.md)) |
-| `finetuning/` | تجميع داتا الـ fine-tuning ([طريقة التسجيل](finetuning/README.md)) |
-| `model3_intent/` | Model 3: فهم النية بالقواعد ([طريقة التشغيل](model3_intent/README.md)) |
-| `module4_assistant/` | Module 4: المساعد والردود ([طريقة التشغيل](module4_assistant/README.md)) |
-| `shared/` | كود مشترك بين المودلز، والتشغيل المباشر |
+> **Status: prototype (2026-12-23).** The three models run end to end and are ready for integration. Accuracy and speed are **not** sufficient for real surgical use. See [Results](#results) and [Known limitations](#known-limitations).
 
-## التشغيل
+## Contents
 
-```powershell
-python -m shared.assistant_pipeline --text
-python -m shared.assistant_pipeline --wav recording.wav
-python -m shared.assistant_pipeline
-python -m shared.intent_pipeline --wav recording.wav
+- [Pipeline](#pipeline)
+- [Quick start](#quick-start)
+- [Usage](#usage)
+- [Integration guide](#integration-guide)
+- [Results](#results)
+- [Project status](#project-status)
+- [Known limitations](#known-limitations)
+- [Repository layout](#repository-layout)
+- [Development](#development)
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    MIC[Microphone / WAV] --> VAD[1. VAD<br/>Silero]
+    VAD --> ASR[2. ASR<br/>Whisper]
+    ASR --> INT[3. Intent<br/>Rules]
+    INT --> JSON[JSON]
+    JSON -.-> BRAIN[Brain / LLM / Tools<br/>other team members]
 ```
 
-بالكتابة (من غير مودلز)، أو على تسجيل، أو بالمايك (`Ctrl+C` يوقف). الأخير بيطبع النية JSON لكل جملة، من غير المساعد. `--speaker tts` للرد بالصوت (محتاج `pip install pyttsx3`).
+| Stage | Model | What it does |
+|---|---|---|
+| 1. VAD | Silero VAD | Cuts the audio into spoken sentences |
+| 2. ASR | [Egyptian code-switching Whisper large-v3-turbo](https://huggingface.co/mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching) (MIT), int8 on CPU with `faster-whisper` | Speech to text. Language detection is limited to Arabic and English |
+| 3. Intent | Rule-based (text files, no LLM) | Intent, tool, negation and whether it is safe to act |
+
+Speech processing runs locally. An internet connection is needed only to install packages and download models the first time.
+
+**Design principle:** a wrong action is worse than a missed command. When in doubt, the system asks for confirmation or does nothing.
+
+## Quick start
+
+Tested on Windows x64 with Python 3.13.3.
 
 ```powershell
+git clone https://github.com/AhmadMaghraby/Voice_Assistant_Model.git
+cd Voice_Assistant_Model
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-lock-py313.txt
 python -m pytest -q
 ```
 
-## الحالة الحالية (2026-12-23)
+Expected: `286 passed`. The tests need no models and no microphone.
 
-| الجزء | الحالة |
+Try the intent stage right away (no model download):
+
+```powershell
+python -m shared.intent_pipeline --text
+```
+
+### Speech model (required for the reported accuracy)
+
+The default ASR model is about 820 MB and is **not stored in Git**. Get the folder from the project owner and place it here:
+
+```
+outputs/models/egyptian-turbo-int8/
+```
+
+Without it the code prints a warning and uses `large-v3-turbo` (about 1.6 GB, downloaded on first use), which is much weaker on mixed Egyptian-English speech. To build the folder yourself, see [model2_asr/README.md](model2_asr/README.md).
+
+## Usage
+
+| Command | Input |
 |---|---|
-| Model 1: VAD | خلص واتجرّب |
-| Model 2: ASR | `auto` بقى عربي أو إنجليزي بس، و**محتاج fine-tuning** لأن الدقة على أوامرنا ضعيفة |
-| Fine-tuning | الكود والـ notebook جاهزين، ولسه ما اتشغلوش على GPU. مستنيين التسجيلات |
-| Model 3: Intent | شغال (قواعد فقط، متجرب على جمل مكتوبة ودوشة مصطنعة، وعلى نص Whisper من 20 تسجيل) |
-| Module 4: Assistant | شغال للأوامر الداخلية، والخارجية بترد "مفيش جهاز متوصل". الخطوات مثال لازم يتبدل |
-| التشغيل المباشر | الكود جاهز ومتجرب على ملف صوت، لسه ما اتجربش بمايك |
+| `python -m shared.intent_pipeline` | Microphone (`Ctrl+C` to stop) |
+| `python -m shared.intent_pipeline --wav recording.wav` | Audio file |
+| `python -m shared.intent_pipeline --text` | Typed sentences |
 
-### مقارنة المودلز (2026-12-23)
+Useful options: `--model large-v3-turbo` (original Whisper), `--language ar|en` (default `auto`), `--device` (microphone).
 
-WER على عينات صغيرة: 15 مقطع لكل مجموعة عامة، و20 أمر من تسجيلاتنا. اللغة `auto`، وبتختار عربي أو إنجليزي بس.
+## Integration guide
 
-| المودل | مصري مخلوط | فصحى | إنجليزي | أوامرنا | أسماء الأدوات | أوامر غلط |
-|---|---|---|---|---|---|---|
-| `large-v3-turbo` | 52.7% | 13.1% | 5.2% | 53.5% | 5/14 | 0 |
-| المصري turbo (`egyptian-turbo`، الافتراضي) | 26.7% | 12.1% | 4.6% | 51.2% | 4/14 | 0 |
-| المصري small | 28.4% | 18.3% | 51.2% | 47.7% | 3/14 | 0 |
+`shared.intent_pipeline` prints **one JSON object per sentence** on stdout. Logs and warnings go to stderr. Nothing is executed and nothing is spoken.
 
-الوقت للأمر نزل من حوالي 72 لـ 37 ثانية. التفاصيل في [model2_asr/README.md](model2_asr/README.md).
+```json
+{"event_id": "4b51de78...", "start_s": 0.0, "end_s": 0.0,
+ "text": "turn on the suction", "raw_text": "turn on the suction",
+ "language": "en", "uncertain": false,
+ "intent": "equipment_action", "tool": "suction", "step": null,
+ "params": {"power": "on"}, "negated": false,
+ "needs_confirmation": false, "safe_to_act": true,
+ "confidence": 1.0, "reasons": []}
+```
 
-### نتايج Model 2 القديمة
+| Field | Meaning |
+|---|---|
+| `text` / `raw_text` | Transcript after and before term normalization |
+| `language` | `ar` or `en` |
+| `uncertain` | The speech model is not confident |
+| `intent`, `tool`, `step`, `params` | What the doctor asked for |
+| `negated` | The sentence was a "don't". **Never execute it** |
+| `needs_confirmation` | Ask the doctor before doing anything |
+| `safe_to_act` | `true` only when no confirmation is needed, not negated, not uncertain, and the intent is known |
+| `reasons` | Why the system is hesitating |
 
-عينة صغيرة جدًا: 5 أوامر مصري مخلوط بإنجليزي، متكلم واحد.
+### Rules for the brain
 
-| التجربة | WER | أوامر صح | مصطلحات إنجليزي |
+1. Execute only when `safe_to_act` is `true`.
+2. When `needs_confirmation` is `true` and `negated` is `false`, ask the doctor first.
+3. The pipeline keeps **no state**. The brain must remember the pending question and apply the next `confirm` or `cancel` to it. A `confirm` with nothing pending must be ignored.
+4. There is **no wake word** in this mode: every detected sentence is processed.
+
+### Supported intents
+
+| Intent | Example |
+|---|---|
+| `request_tool` | هات الـ clamp |
+| `ask_tool_location` | فين المشرط |
+| `equipment_action` | turn on the suction |
+| `count_items` | كام gauze معانا |
+| `ask_missing` | Did I forget anything |
+| `ask_step` / `report_step` | إيه الخطوة اللي بعد كده / سجل إن الـ closure خلصت |
+| `ask_vital` | What is the blood pressure |
+| `set_reminder` | فكرني أشيل الـ drain |
+| `repeat_last` | عيد آخر حاجة قلتها |
+| `dismiss_alert` | وقف التنبيه |
+| `close_checklist` | Close the checklist |
+| `end_session` | خلصنا العملية |
+| `confirm` / `cancel` | أيوه / لأ |
+| `unclear` | هو الـ gauze ناقص (known tool, unclear request) |
+| `other` | Not a command |
+
+**Supported tools:** `clamp`, `scalpel`, `forceps`, `suture`, `retractor`, `suction`, `gauze`, `drain`.
+Add tools and spellings in [model3_intent/tools.txt](model3_intent/tools.txt), and phrasings in [model3_intent/patterns.txt](model3_intent/patterns.txt).
+
+## Results
+
+All numbers are from 2026-12-23. **The samples are small, so differences of a few points can be chance.**
+
+### Speech recognition (Word Error Rate, lower is better)
+
+| Test set | Clips | `large-v3-turbo` | **Egyptian turbo (default)** |
 |---|---|---|---|
-| `large-v3-turbo`، لغة `auto` | 106.7% | 0/5 | 1/5 |
-| مودل fine-tune مصري + قاموس المصطلحات، لغة `ar` | 66.7% | 1/5 | 2/5 |
+| Egyptian mixed with English ([Perle-ai](https://huggingface.co/datasets/Perle-ai/ASR_Code_Switch)) | 15 | 52.7% | **26.7%** |
+| Modern Standard Arabic (FLEURS) | 15 | 13.1% | **12.1%** |
+| English (FLEURS) | 15 | 5.2% | **4.6%** |
+| Our surgery commands (1 speaker) | 20 | 53.5% | **51.2%** |
+| Tool names recognised in our commands | 14 | **5** | 4 |
 
-- في أفضل تجربة، 3 من 5 طلعوا غلط من غير علامة `uncertain`.
-- السرعة على CPU حوالي 6 أضعاف مدة الكلام (اتقاست بلغة `ar`).
-- المودل المصري المجرَّب: `Marwan101/whisper-large-v3-turbo-egyptian-arabic-ct2-int8`. رخصته مش مكتوبة، فمش معتمد.
+### Intent (typed sentences, sealed held-out set)
 
-## Model 2: واقفين فين ومحتاجين إيه
+| Language | Correct |
+|---|---|
+| Egyptian Arabic | 31/33 |
+| Modern Standard Arabic | 27/29 |
+| English | 33/33 |
+| Mixed | 30/31 |
+| **Total** | **121/126**, 0 wrong actions |
 
-**المرحلة الحالية:** تجميع داتا الـ fine-tuning. كود التدريب جاهز ([الخطوات](finetuning/README.md))، ولسه ما عملناش أي تدريب.
+These sentences were written by the same developer as the rules, so real speech scores lower.
 
-**اللي خلص:**
-- تشغيل Whisper بـ `faster-whisper` بعد VAD.
-- اختيار اللغة (عربي أو إنجليزي) لكل جملة.
-- علامة `uncertain` للجمل اللي ثقتها واطية.
-- قاموس المصطلحات (`model2_asr/aliases.txt`).
-- سكريبت التقييم و36 أمر مقترح (`model2_asr/commands.txt`).
+### End to end (VAD, ASR, Intent)
 
-**المشاكل المفتوحة:**
-- الدقة ضعيفة، خصوصًا في المصطلحات الإنجليزي وسط الكلام المصري.
-- غلط كتير بيعدّي من غير علامة `uncertain`.
-- `auto` بيعتبر بعض الأوامر المصري المخلوطة إنجليزي.
-- بطيء على CPU.
+| Test | Result | Wrong actions |
+|---|---|---|
+| Our recorded commands (1 speaker) | 9/20 understood, 4 safe without asking | 0 |
+| Synthesized English commands | 6/6 | 0 |
 
-**محتاجين من التيم:**
-1. قايمة الأوامر اللي الدكتور هيقولها فعلًا.
-2. أسماء الأدوات وخطوات العملية اللي هنبدأ بيها.
-3. كام شخص يسجّلوا الأوامر بالمصري والفصحى والإنجليزي، ومعاها النص الصح.
-4. جهاز أو Colab بكارت شاشة للتدريب والتشغيل.
+Time per command: about **35 seconds** on the development laptop (AMD CPU, 16 GB RAM, no GPU).
 
-**الخطوات الجاية بالترتيب:**
-1. تسجيلات أكتر لأوامرنا من متكلمين مختلفين (عندنا 20 أمر للاختبار من متكلم واحد).
-2. تجميع داتا التدريب، مع فصل تسجيلات للاختبار ما تدخلش في التدريب.
-3. Fine-tuning بـ LoRA على Kaggle (`finetuning/kaggle_train.ipynb`)، بمودل أساسي رخصته معروفة (`large-v3-turbo`).
-4. تقييم المودل الجديد على تسجيلات الاختبار ومقارنته بالأرقام الحالية.
-5. حل السرعة.
+## Project status
+
+### Done
+
+- [x] VAD with Silero, on files and on a live audio stream
+- [x] ASR with a public Egyptian code-switching Whisper model
+- [x] Language detection restricted to Arabic and English
+- [x] One encoder pass per command (about half the previous time)
+- [x] Rule-based intent with negation and confirmation handling
+- [x] JSON output for integration
+- [x] Fine-tuning tooling (recording, splitting, LoRA training, export)
+- [x] Automated tests (286)
+
+### Not done
+
+- [ ] Fine-tuning on our own commands (the code is ready, more recordings are needed)
+- [ ] Recordings from several speakers (only a small set from two speakers exists, not published)
+- [ ] Integration with the brain, the LLM and the surgical tools
+- [ ] Final command list and tool names from the team
+- [ ] Validation after integration
+
+### Not tested
+
+- [ ] Live microphone session with the speech models
+- [ ] Real operating room noise
+- [ ] GPU or target hardware
+
+## Known limitations
+
+| Limitation | Impact | Suggested next step |
+|---|---|---|
+| Tool names are often misheard | 11 of 20 recorded commands were not understood | Record tool-rich commands from several speakers and fine-tune with LoRA ([finetuning/](finetuning/README.md)) |
+| About 35 s per command on CPU | Too slow for live use | Run on an NVIDIA GPU and measure again |
+| Small test sets, one speaker for our commands | Real accuracy is unknown | Build a larger test set that is never used for training |
+| Only 8 tools | Other tools are ignored or unclear | Extend `tools.txt` from the team's list |
+| Not clinically validated | **Do not use on patients** | Validate with doctors after integration |
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| [model1_vad/](model1_vad/README.md) | Model 1: Silero VAD |
+| [model2_asr/](model2_asr/README.md) | Model 2: Whisper ASR, term aliases, evaluation |
+| [model3_intent/](model3_intent/README.md) | Model 3: intent rules and evaluation |
+| `shared/` | Pipeline, data contracts, microphone, `intent_pipeline.py` |
+| [finetuning/](finetuning/README.md) | Data collection and LoRA training |
+| [module4_assistant/](module4_assistant/README.md) | Demo reply logic. **Not part of the deliverable**: replies belong to the team's LLM and brain |
+
+## Development
+
+```powershell
+python -m pytest -q                      # all tests
+python -m model3_intent.evaluate         # intent accuracy; WRONG ACTIONS must stay 0
+python -m model3_intent.robustness       # intent under noisy text
+python benchmark_latency.py --wav recording.wav
+```
+
+Further reading (some documents are in Arabic): [ARCHITECTURE.md](ARCHITECTURE.md), [ASR_STRATEGY.md](ASR_STRATEGY.md), [DEVELOPMENT.md](DEVELOPMENT.md).
+
+Audio recordings, `data/` and `outputs/` are ignored by Git. Keep recordings and their transcripts private.
