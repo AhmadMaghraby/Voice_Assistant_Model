@@ -136,11 +136,12 @@ def listen(assistant: AssistantPipeline, perception, device) -> None:
                                                 lag=microphone.lag))
 
 
-def build_parser(description: str) -> argparse.ArgumentParser:
-    """Input and speech model options, shared with intent_pipeline."""
+def build_parser(description: str, typing: bool = True) -> argparse.ArgumentParser:
+    """Input and speech model options, shared with intent_pipeline and transcribe."""
     parser = argparse.ArgumentParser(description=description)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--text", action="store_true", help="type sentences, no microphone or models")
+    if typing:
+        mode.add_argument("--text", action="store_true", help="type sentences, no microphone or models")
     mode.add_argument("--wav", type=Path, help="use this recording instead of the microphone")
     parser.add_argument("--model", help="faster-whisper model name (default: the AsrConfig one)")
     parser.add_argument("--model-path", help="folder of a converted fine-tuned model")

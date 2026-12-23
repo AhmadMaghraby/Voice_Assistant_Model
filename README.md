@@ -50,7 +50,7 @@ pip install -r requirements-lock-py313.txt
 python -m pytest -q
 ```
 
-Expected: `286 passed`. The tests need no models and no microphone.
+Expected: `318 passed`. The tests need no models and no microphone.
 
 Try the intent stage right away (no model download):
 
@@ -75,6 +75,8 @@ Without it the code prints a warning and uses `large-v3-turbo` (about 1.6 GB, do
 | `python -m shared.intent_pipeline` | Microphone (`Ctrl+C` to stop) |
 | `python -m shared.intent_pipeline --wav recording.wav` | Audio file |
 | `python -m shared.intent_pipeline --text` | Typed sentences |
+| `python -m shared.transcribe` | Microphone, prints only the transcript |
+| `python -m shared.transcribe --wav recording.wav` | Audio file, prints only the transcript |
 
 Useful options: `--model large-v3-turbo` (original Whisper), `--language ar|en` (default `auto`), `--device` (microphone).
 
@@ -147,6 +149,22 @@ All numbers are from 2026-12-23. **The samples are small, so differences of a fe
 | Our surgery commands (1 speaker) | 20 | 53.5% | **51.2%** |
 | Tool names recognised in our commands | 14 | **5** | 4 |
 
+### Speech recognition in noise (validation, first results)
+
+Public data only, development half. The full comparison needs a GPU and has **not run yet**; the final test set is still unused.
+
+WER, % [95% interval], average of mixed, MSA and English, 24 clips:
+
+| Condition | Egyptian turbo (default) | Cohere Transcribe 2.0 nano (candidate) |
+|---|---|---|
+| Clean | 12.6 [7.5, 17.5] | 11.9 [8.7, 15.2] |
+| Everyday noise, 5 dB | 27.9 [18.7, 40.7] | 21.0 [13.5, 29.5] |
+| People talking, 5 dB | 37.6 [32.5, 42.6] | 20.2 [16.0, 24.9] |
+
+The candidate is also about 5 times faster on the CPU, but it often writes English words in Arabic letters. The default stays until the full comparison is done.
+
+The VAD loses 0.04% of the speech on clean audio, 1.7% over all noises, and 6.0% with people talking at 0 dB (90 clips). To repeat or finish the comparison, use [the notebook](finetuning/kaggle_asr_validation.ipynb) on Google Colab or Kaggle ([steps in Arabic](finetuning/README.md)).
+
 ### Intent (typed sentences, sealed held-out set)
 
 | Language | Correct |
@@ -179,10 +197,13 @@ Time per command: about **35 seconds** on the development laptop (AMD CPU, 16 GB
 - [x] Rule-based intent with negation and confirmation handling
 - [x] JSON output for integration
 - [x] Fine-tuning tooling (recording, splitting, LoRA training, export)
-- [x] Automated tests (286)
+- [x] Transcript-only command (`shared.transcribe`)
+- [x] Validation tooling for VAD and ASR in noise: fixed dev / final split, confidence intervals, GPU notebook
+- [x] Automated tests (318)
 
 ### Not done
 
+- [ ] Full comparison of speech models, noise reduction and public fine-tuning on a GPU ([notebook](finetuning/kaggle_asr_validation.ipynb) ready, not run yet)
 - [ ] Fine-tuning on our own commands (the code is ready, more recordings are needed)
 - [ ] Recordings from several speakers (only a small set from two speakers exists, not published)
 - [ ] Integration with the brain, the LLM and the surgical tools
@@ -203,6 +224,7 @@ Time per command: about **35 seconds** on the development laptop (AMD CPU, 16 GB
 | About 35 s per command on CPU | Too slow for live use | Run on an NVIDIA GPU and measure again |
 | Small test sets, one speaker for our commands | Real accuracy is unknown | Build a larger test set that is never used for training |
 | Only 8 tools | Other tools are ignored or unclear | Extend `tools.txt` from the team's list |
+| Noise: people talking nearby | At 0 dB babble the VAD drops 6% of the speech, and other people's speech is transcribed as if it were the doctor's | Close-talking microphone; finish the GPU comparison |
 | Not clinically validated | **Do not use on patients** | Validate with doctors after integration |
 
 ## Repository layout
@@ -213,7 +235,8 @@ Time per command: about **35 seconds** on the development laptop (AMD CPU, 16 GB
 | [model2_asr/](model2_asr/README.md) | Model 2: Whisper ASR, term aliases, evaluation |
 | [model3_intent/](model3_intent/README.md) | Model 3: intent rules and evaluation |
 | `shared/` | Pipeline, data contracts, microphone, `intent_pipeline.py` |
-| [finetuning/](finetuning/README.md) | Data collection and LoRA training |
+| `asr_validation/` | Validation of VAD and ASR on public data, clean and in noise |
+| [finetuning/](finetuning/README.md) | Data collection, LoRA training, GPU notebooks |
 | [module4_assistant/](module4_assistant/README.md) | Demo reply logic. **Not part of the deliverable**: replies belong to the team's LLM and brain |
 
 ## Development
@@ -222,6 +245,7 @@ Time per command: about **35 seconds** on the development laptop (AMD CPU, 16 GB
 python -m pytest -q                      # all tests
 python -m model3_intent.evaluate         # intent accuracy; WRONG ACTIONS must stay 0
 python -m model3_intent.robustness       # intent under noisy text
+python -m asr_validation.run vad         # VAD settings in noise; the ASR steps (dev, final) need a GPU
 python benchmark_latency.py --wav recording.wav
 ```
 

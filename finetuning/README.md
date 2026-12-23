@@ -133,3 +133,38 @@ python -m shared.assistant_pipeline --wav recording.wav --model-path outputs\con
 - التسجيل بموافقة صاحبه، ومن غير أي بيانات مرضى.
 - متكلمين للاختبار (`test`) ما يدخلوش التدريب خالص.
 - جزء من أوامر `prompts.txt` هو نفسه أوامر التقييم في `model2_asr`، فنتيجة الأوامر دي بعد التدريب هتبان أحسن من الحقيقة. الامتحان الحقيقي هو مجموعة `test`.
+
+## اختبار الـ ASR في الدوشة على GPU مجاني
+
+الـ notebook ده: [kaggle_asr_validation.ipynb](kaggle_asr_validation.ipynb). بيقارن المودلز والإعدادات وتنضيف الصوت على داتا عامة بس، وبيدرب LoRA على داتا عامة، وبعدين يشغل الاختبار النهائي مرة واحدة. **ما ترفعش عليه تسجيلاتك.**
+
+**قبل أي حاجة:** اعمل commit وpush من GitHub Desktop، لأن الـ notebook بيحمل الكود من GitHub.
+
+الشغل كله بياخد ساعات كتير وممكن يحتاج أكتر من جلسة. كل اللي خلص بيتحفظ، و`Run all` بيكمل من مكانه. اختار Colab أو Kaggle وكمل عليه للآخر، ما تنقلش بينهم.
+
+### Kaggle (الأنسب: بيشتغل وإنت قافل المتصفح)
+
+1. افتح `kaggle.com` واعمل Sign in. من Settings > Phone verification فعّل رقمك (لازم عشان الـ GPU والإنترنت).
+2. دوس Create > New Notebook.
+3. من فوق: File > Import Notebook > اختار ملف `finetuning/kaggle_asr_validation.ipynb` من جهازك > Import.
+4. من العمود اليمين (Session options): Accelerator = `GPU T4 x2`، وInternet = On.
+5. فوق يمين دوس Save Version > اختار `Save & Run All (Commit)` > Save. تقدر تقفل الصفحة.
+6. بعد ما يخلص (لحد 11 ساعة): افتح الـ notebook من Your Work > تبويب Output > حمّل `results.zip`.
+7. لو آخر سطر في الـ Logs مكتوب فيه `NOT FINISHED YET`: دوس Edit > Add Input > Your Work (Notebooks) > اختار نفس الـ notebook > علامة `+`. وبعدين كرر الخطوة 5. هيكمل لوحده.
+
+### Google Colab
+
+1. افتح [الـ notebook في Colab](https://colab.research.google.com/github/AhmadMaghraby/Voice_Assistant_Model/blob/main/finetuning/kaggle_asr_validation.ipynb) (بعد الـ push) واعمل Sign in.
+2. Runtime > Change runtime type > `T4 GPU` > Save.
+3. Runtime > Run all. لو ظهر تحذير دوس Run anyway.
+4. هيطلب Google Drive: دوس Connect to Google Drive ووافق. محتاج حوالي 1 GB فاضي.
+5. سيب الصفحة مفتوحة. لو الجلسة فصلت: افتحه تاني وكرر 2 و3 و4، وهيكمل من مكانه.
+6. لما يكتب `FINISHED`: افتح Google Drive > فولدر `voice_asr_validation` > كليك يمين على `results.zip` > Download.
+
+ابعت `results.zip` أو حطه في `outputs/` عشان ناخد القرار من الأرقام. جواه `report.md` فيه كل الجداول.
+
+| لو ظهر | اعمل إيه |
+|---|---|
+| `No GPU` | راجع خطوة الـ GPU |
+| `commit and push it first` | الكود لسه مش على GitHub |
+| `these could not be tried` | مودل ما اشتغلش: شغل `Run all` تاني، ولو اتكرر غيّر `FINAL_WITH_FAILED_MODELS = True` |
